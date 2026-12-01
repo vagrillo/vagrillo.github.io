@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vagrillo — AgrillaMoE liquid MoE expansion</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+         max-width: 860px; margin: 3rem auto; padding: 0 1.5rem; color: #1f2328; line-height: 1.6; }
+  h1 { font-size: 1.9rem; margin-bottom: .3rem; }
+  .tagline { color: #59636e; margin-top: 0; }
+  h2 { font-size: 1.25rem; border-bottom: 1px solid #d1d9e0; padding-bottom: .3rem; margin-top: 2.2rem; }
+  a { color: #0969da; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .card { border: 1px solid #d1d9e0; border-radius: 8px; padding: 1rem 1.25rem; margin: .8rem 0; }
+  .card h3 { margin: 0 0 .3rem; font-size: 1.05rem; }
+  .card p { margin: 0; color: #59636e; }
+  code { background: #f6f8fa; border-radius: 4px; padding: .1em .35em; font-size: .92em; }
+  ul { padding-left: 1.2rem; }
+  footer { margin-top: 3rem; color: #59636e; font-size: .9rem; border-top: 1px solid #d1d9e0; padding-top: 1rem; }
+</style>
+</head>
+<body>
+
+<h1>AgrillaMoE — liquid MoE expansion</h1>
+<p class="tagline">Runtime expert-budget routing for sparse Mixture-of-Experts models, on top of a llama.cpp fork.</p>
+
+<h2>Documentation</h2>
+
+<div class="card">
+  <h3><a href="https://github.com/vagrillo/AgrillaMoE/blob/main/docs/moe-expansion-vs-liquid.md">Static vs Liquid MoE Expansion</a></h3>
+  <p>How the two expansion methods differ: decision rules (top-N with a relative cut vs
+  a re-evaluated perplexity ladder), band scoping, observed saturation on
+  Qwen3.6-35B-A3B, and which one to use.</p>
+</div>
+
+<div class="card">
+  <h3><a href="https://github.com/vagrillo/AgrillaMoE/blob/main/docs/moe-liquid-looping.md">Liquid Expansion and Layer Looping</a></h3>
+  <p>The two perplexity-driven routing changes: the liquid expansion ladder
+  (<code>--moe-liquid</code>) and layer looping (<code>--moe-loop</code>) — formulas,
+  indexes, flags, implementation notes and tests.</p>
+</div>
+
+<div class="card">
+  <h3><a href="https://github.com/vagrillo/AgrillaMoE/blob/main/liquidbenchmarkmmupro/README.md">Benchmarks — MMLU-Pro, GPQA-Diamond, HMMT</a></h3>
+  <p>Quant-controlled A/B of the liquid expansion: MMLU-Pro (−13.9% tie tokens at equal
+  accuracy), GPQA-Diamond (parity under the reasoning-budget protocol), HMMT Feb 2025
+  8-config sweep (liquid-5-35 best at 90%).</p>
+</div>
+
+<h2>Repository</h2>
+<ul>
+  <li>Main project: <a href="https://github.com/vagrillo/AgrillaMoE">github.com/vagrillo/AgrillaMoE</a></li>
+  <li>llama.cpp fork with the static expansion: branch <code>moe-expansion</code></li>
+  <li>Extensions module: <code>moe-ext/</code> (liquid + looping), applied via a CMake overlay</li>
+</ul>
+
+<footer>vagrillo.github.io — GitHub Pages user site.</footer>
+
+</body>
+</html>

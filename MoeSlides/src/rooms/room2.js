@@ -499,7 +499,7 @@ export function buildRoom2(kit, flat, group, data = ROOMS[1]) {
     spawnHeading: 0,
     exit: { position: new THREE.Vector3(0, 0, HALL2.z1 - 3), radius: 6, label: 'Sala 3' },
     bounds: { minX: -13.2, maxX: 13.2, minZ: HALL2.z0 + 0.8, maxZ: HALL2.z1 - 0.8 },
-    cameraBounds: { minX: -13, maxX: 13, minY: 2, maxY: 15.5, minZ: HALL2.z0 + 1, maxZ: HALL2.z1 - 1 },
+    cameraBounds: { minX: -13, maxX: 13, minY: 2, maxY: 16.4, minZ: HALL2.z0 + 1, maxZ: HALL2.z1 - 1 },
     colliders: [
       ...stations.map((s) => ({ minX: STATION_X - 2, maxX: STATION_X + 2, minZ: s.position.z - 2, maxZ: s.position.z + 2 })),
       ...stations.map((s) => ({ minX: s.npcPos.x - 0.8, maxX: s.npcPos.x + 0.8, minZ: s.npcPos.z - 0.8, maxZ: s.npcPos.z + 0.8 })),

@@ -383,7 +383,7 @@ export function buildRoom3(kit, flat, group, data = ROOMS[2]) {
     spawnHeading: 0,
     exit: { position: new THREE.Vector3(0, 0, HALL3.z1 - 3), radius: 6, label: 'Fine del percorso' },
     bounds: { minX: -13.2, maxX: 13.2, minZ: HALL3.z0 + 0.8, maxZ: HALL3.z1 - 0.8 },
-    cameraBounds: { minX: -13, maxX: 13, minY: 2, maxY: 15.5, minZ: HALL3.z0 + 1, maxZ: HALL3.z1 - 1 },
+    cameraBounds: { minX: -13, maxX: 13, minY: 2, maxY: 16.4, minZ: HALL3.z0 + 1, maxZ: HALL3.z1 - 1 },
     colliders: [
       ...stations.map((s) => ({ minX: STATION_X - 2, maxX: STATION_X + 2, minZ: s.position.z - 2, maxZ: s.position.z + 2 })),
       ...stations.map((s) => ({ minX: s.npcPos.x - 0.8, maxX: s.npcPos.x + 0.8, minZ: s.npcPos.z - 0.8, maxZ: s.npcPos.z + 0.8 })),

@@ -229,7 +229,7 @@ export class Game {
     this.from.copy(this.camera.position);
     this.fromLook.copy(this.titleLook);
     this.rig.yaw = this.room.spawnHeading;
-    this.rig.pitch = 0.44;
+    this.rig.pitch = 0.72;
     this.rig.targetDistance = this.rig.distance = 16;
     this.entering = 0;
     this.setState('enter');

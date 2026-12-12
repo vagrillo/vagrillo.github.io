@@ -469,10 +469,10 @@ export const ROOMS = [
     },
     /* le frasi che il giocatore può far completare (dimostrazione interattiva) */
     phrases: [
-      { text: 'Il gatto ___ sul divano', completion: 'salta' },
-      { text: 'La capitale dell’Italia è ___', completion: 'Roma' },
-      { text: 'Romeo e ___', completion: 'Giulietta' },
-      { text: 'L’acqua ghiaccia a ___ gradi', completion: 'zero' },
+      { text: 'Il gatto sul divano ___', completion: 'salta', candidates: [['salta', '87%'], ['dorme', '6%'], ['corre', '4%']] },
+      { text: 'La capitale dell’Italia è ___', completion: 'Roma', candidates: [['Roma', '91%'], ['Milano', '4%'], ['Torino', '2%']] },
+      { text: 'Romeo e ___', completion: 'Giulietta', candidates: [['Giulietta', '78%'], ['Rosalina', '8%'], ['Elena', '5%']] },
+      { text: 'A zero gradi l’acqua ___', completion: 'ghiaccia', candidates: [['ghiaccia', '89%'], ['bolle', '5%'], ['evapora', '3%']] },
     ],
     stations: [
       {
@@ -589,27 +589,29 @@ export const ROOMS = [
       },
       {
         id: 'RISULTATO',
-        category: 'uscita',
+        category: 'decodifica',
         accent: '--gold-100',
-        title: ['La parola', 'più probabile'],
-        by: 'Dalla lavagna al testo',
-        hook: 'La frase completata, davanti ai tuoi occhi',
+        title: ['40 aule e poi:', 'la parola finale'],
+        by: 'LM Head: da numeri a parola',
+        hook: 'Il buco viene riempito davanti ai tuoi occhi',
         npc: {
           name: "L'Assistente",
-          line: 'La lavagna ha parlato: ecco la parola scelta dal modello!',
+          line: 'Quaranta aule dopo, la decodifica sceglie la parola e completa la frase!',
           torso: '--gold-500', legs: '--navy-800', print: 'shirt', extras: { tie: '--cyan-500' },
           face: 'happy', hair: 'long', hairColor: '--c3d-hair-blond',
         },
         slides: [{
-          title: 'La parola più probabile',
-          lead: 'Il lavoro dei 9 studenti viene sommato e trasformato in punteggi: per ogni token del vocabolario una probabilità. Il modello sceglie (di solito) la più alta e la scrive nel buco della frase.',
+          title: '40 aule, poi la decodifica',
+          lead: 'Il token non si ferma alla prima aula: esce dal professore, rientra dalla porta e rifà il giro. Quaranta volte. Poi arriva la decodifica: lo «zaino» finale viene trasformato in punteggi, uno per ogni token del vocabolario.',
           bullets: [
-            '«Di solito»: a volte il modello pesca a caso tra le top, per essere più creativo.',
-            'Il token completato riparte per lo strato successivo: il viaggio continua.',
+            'Ogni aula (strato) affina lo zaino: attenzione per tutti, esperti convocati per pochi.',
+            'La decodifica (LM Head) trasforma lo zaino in 128.000 punteggi con softmax.',
+            'Il modello sceglie (di solito) il punteggio più alto: ecco la parola che completa la frase.',
           ],
           numbers: [
-            { value: '~3B', label: 'parametri usati per questo giro' },
+            { value: '40', label: 'aula-strati, una dopo l\'altra' },
             { value: '128k', label: 'candidati in classifica' },
+            { value: '~3B', label: 'parametri usati per ogni aula' },
           ],
           source: 'huggingface.co/Qwen/Qwen4-35B-A3B.',
         }],

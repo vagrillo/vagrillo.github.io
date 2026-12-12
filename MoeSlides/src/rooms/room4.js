@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { toon } from '../core/materials.js';
 import { token, col } from '../core/palette.js';
 import { canvasTexture, chip, fitFont, panel } from '../core/text3d.js';
 import { PartBag } from '../core/merge.js';
@@ -6,6 +7,7 @@ import { createMinifig } from '../entities/minifig.js';
 import { ROOMS } from '../content/chapters.js';
 
 const HALF_PI = Math.PI / 2;
+const toonOf = (c) => toon(c);
 const PI = Math.PI;
 const T = token;
 
@@ -329,7 +331,7 @@ export function buildRoom4(kit, flat, group, data = ROOMS[3]) {
   phrasePanel.rotation.y = -HALF_PI;
   group.add(phrasePanel);
 
-  let resultText = null;
+  let resultData = null;
   const resultPanel = panel({
     w: 6.4, h: 2.6, radius: 0.3, px: 112, outline: 0, frame: '--gold-400',
     draw: (ctx, w, h) => {
@@ -338,26 +340,36 @@ export function buildRoom4(kit, flat, group, data = ROOMS[3]) {
       ctx.fillStyle = T('--navy-900');
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.font = `800 ${h * 0.14}px Poppins`;
-      ctx.fillText('RISULTATO', w / 2, h * 0.18);
-      if (resultText) {
-        const [head, tail] = [resultText.slice(0, 42), resultText.slice(42)];
-        ctx.font = `700 ${h * 0.15}px "Open Sans"`;
-        ctx.fillText(head, w / 2, h * 0.52);
-        if (tail) ctx.fillText(tail, w / 2, h * 0.74);
-        ctx.font = `400 ${h * 0.09}px "Open Sans"`;
-        ctx.fillText('la parola più probabile secondo il modello', w / 2, h * 0.94);
+      ctx.font = `800 ${h * 0.13}px Poppins`;
+      ctx.fillText('DECODIFICA', w / 2, h * 0.15);
+      if (resultData) {
+        ctx.font = `600 ${h * 0.11}px "Open Sans"`;
+        ctx.fillText(resultData.head, w / 2, h * 0.36);
+        ctx.font = `800 ${h * 0.17}px Poppins`;
+        ctx.fillStyle = T('--cyan-700');
+        ctx.fillText(resultData.completion, w / 2, h * 0.55);
+        ctx.font = `700 ${h * 0.085}px "Open Sans"`;
+        ctx.fillStyle = T('--navy-900');
+        const top = resultData.candidates[0];
+        const rest = resultData.candidates.slice(1).map(([n, p]) => `${n} ${p}`).join(' · ');
+        ctx.fillText(`${top[0]} ${top[1]}`, w / 2, h * 0.76);
+        if (rest) {
+          ctx.font = `400 ${h * 0.08}px "Open Sans"`;
+          ctx.globalAlpha = 0.75;
+          ctx.fillText(rest, w / 2, h * 0.9);
+          ctx.globalAlpha = 1;
+        }
       } else {
         ctx.font = `700 ${h * 0.12}px "Open Sans"`;
         ctx.fillText('scegli una frase al terminale', w / 2, h * 0.52);
         ctx.font = `400 ${h * 0.1}px "Open Sans"`;
-        ctx.fillText('il modello completerà la parola mancante', w / 2, h * 0.78);
+        ctx.fillText('40 aule e poi la parola finale', w / 2, h * 0.78);
       }
       ctx.textAlign = 'left';
     },
   });
-  resultPanel.userData.setResult = (text) => {
-    resultText = text;
+  resultPanel.userData.setResult = (phrase, completion, candidates) => {
+    resultData = { head: phrase.replace('___', ''), completion, candidates };
     resultPanel.userData.redraw();
   };
   resultPanel.position.set(9.5, 5, 22);
@@ -418,6 +430,35 @@ export function buildRoom4(kit, flat, group, data = ROOMS[3]) {
   seTag.visible = false;
   staticExpert.group.add(seTag);
 
+  // ── cartello AULA N: conta gli strati durante la dimostrazione ──
+  let aulaNumber = 1;
+  const aulaSign = panel({
+    w: 4.6, h: 1.5, radius: 0.25, depth: 0.16, px: 112, outline: 0, frame: '--navy-900',
+    draw: (ctx, w, h) => {
+      ctx.fillStyle = T('--navy-900');
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = T('--gold-400');
+      ctx.lineWidth = w * 0.02;
+      ctx.strokeRect(ctx.lineWidth, ctx.lineWidth, w - ctx.lineWidth * 2, h - ctx.lineWidth * 2);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = T('--gold-100');
+      ctx.font = `800 ${h * 0.42}px Poppins`;
+      ctx.fillText(`AULA ${aulaNumber}`, w / 2, h * 0.42);
+      ctx.fillStyle = T('--on-navy-2');
+      ctx.font = `600 ${h * 0.16}px "Open Sans"`;
+      ctx.fillText(`strato ${aulaNumber} di 40`, w / 2, h * 0.78);
+      ctx.textAlign = 'left';
+    },
+  });
+  aulaSign.userData.setAula = (n) => { aulaNumber = n; aulaSign.userData.redraw(); };
+  aulaSign.position.set(0, 14.8, 8);      // sopra le file: in vista dalla camera della lezione
+  aulaSign.rotation.y = PI;
+  group.add(aulaSign);
+  const aulaRod = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 2.8, 8), toonOf('--navy-900'));
+  aulaRod.position.set(0, 17, 8);
+  group.add(aulaRod);
+
   // ── NPC delle stazioni ──
   const npcSpecs = [
     { id: 'FRASE', pos: new THREE.Vector3(7.6, 0, -34), yaw: -HALF_PI + 0.3 },
@@ -467,11 +508,13 @@ export function buildRoom4(kit, flat, group, data = ROOMS[3]) {
     attention: note('Calcolo Q·K·V… ecco la classifica dei 256!', '--cyan-400', 3.4),
     prof: note('Costante ci sei sempre. E i primi 8 della lista… avanti!', '--gold-100', 3.8),
     done: note('Frase completata!', '--mint-200', 2.2),
+    stesso: note('Lo zaino arricchito passa alla prossima aula!', '--gold-100', 3.6),
   };
   notes.usciere.position.set(2.4, 8.4, -19.4);
   notes.attention.position.set(-11, 8.6, -3);
   notes.prof.position.set(3.8, 8.6, 15);
   notes.done.position.set(9.5, 8.6, 22);
+  notes.stesso.position.set(0, 8.8, 8);
 
   // ── token viaggiatore ──
   const tokenMesh = new THREE.Mesh(
@@ -481,34 +524,25 @@ export function buildRoom4(kit, flat, group, data = ROOMS[3]) {
   tokenMesh.visible = false;
   group.add(tokenMesh);
 
-  /* ── macchina a stati della dimostrazione ──
-     fasi: 0 riposo · 1 viaggio · 2 usciere · 3 viaggio2 · 4 attention · 5 viaggio3 ·
-           6 prof+static · 7 chiamata studenti · 8 risultato · 9 riposo finale */
+  /* ── la dimostrazione: 40 aule e la decodifica ──
+     Il token fa il giro completo dell'aula (usciere → attention → professore →
+     convocati): è uno strato, l'Aula 1. Poi rientra dalla porta e rifà il giro:
+     Aula 2, 3, 4… un lampo fino all'Aula 40, e infine la decodifica scrive la
+     parola che completa la frase. */
   const demo = {
-    active: false, phase: 0, t: 0, phraseIdx: 0,
+    active: false, step: 0, t: 0, phraseIdx: 0, aula: 1, seg: 0,
     path: [
       new THREE.Vector3(0, 1.4, -39),
       new THREE.Vector3(0.6, 1.6, -21.5),
       new THREE.Vector3(-10.6, 1.6, -3.4),
       new THREE.Vector3(-2.6, 1.5, 13.8),
     ],
-    seg: 0,
   };
-  const walk = (mf, from, to, k) => {
-    mf.group.position.lerpVectors(from, to, k);
-    mf.group.position.y = from.y + Math.sin(k * PI) * 0.18 * (from.y === 0 ? 1 : 0.2);
-    const dir = Math.atan2(to.x - from.x, to.z - from.z);
-    mf.group.rotation.y = dir;
-    mf.animate(1 / 60, k * 10, { move: 0.7 });
-  };
+  let steps = [];
 
-  function startDemo(idx) {
-    demo.active = true;
-    demo.phase = 1;
-    demo.t = 0;
-    demo.seg = 0;
-    demo.phraseIdx = idx;
-    profBoard.userData.setCalled([]);
+  const DEC = new THREE.Vector3(8.4, 2.1, 20.2);
+
+  const resetStudents = () => {
     for (const c of called) {
       c.fig.group.position.copy(c.seatPos);
       c.fig.group.rotation.y = PI;
@@ -517,94 +551,159 @@ export function buildRoom4(kit, flat, group, data = ROOMS[3]) {
     staticExpert.group.position.copy(seSeat);
     staticExpert.group.rotation.y = PI;
     seTag.visible = false;
-    tokenMesh.visible = true;
-    tokenMesh.position.copy(demo.path[0]);
-    for (const n of Object.values(notes)) n.visible = false;
+  };
+
+  const setAula = (n) => { demo.aula = n; aulaSign.userData.setAula(n); };
+
+  /** avanza gli studenti convocati verso la lavagna (scaglionati) */
+  const studentsWalk = (local) => {
+    called.forEach((c, i) => {
+      const k = Math.max(0, Math.min(1, (local - i * 0.4) / 1.5));
+      if (k > 0) {
+        walk(c.fig, c.seatPos, c.spotPos, k);
+        if (k >= 1) c.tag.visible = true;
+      }
+    });
+  };
+
+  /** una minifigure cammina da a b (usata per gli studenti convocati) */
+  const walk = (mf, from, to, k) => {
+    mf.group.position.lerpVectors(from, to, k);
+    mf.group.position.y = from.y + Math.sin(k * PI) * 0.18 * (from.y === 0 ? 1 : 0.2);
+    const dir = Math.atan2(to.x - from.x, to.z - from.z);
+    mf.group.rotation.y = dir;
+    mf.animate(1 / 60, k * 10, { move: 0.7 });
+  };
+
+  /** il token va da a a b con easing */
+  const moveToken = (a, b, k) => {
+    const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    tokenMesh.position.lerpVectors(a, b, e);
+    tokenMesh.rotation.y += 0.09;
+    return k;
+  };
+
+  /** ping-pong tra professore e attention: un giro veloce di aula */
+  const roundTrip = (local, dur) => {
+    const k = (local / dur) % 1;
+    moveToken(demo.path[3], demo.path[2], k < 0.5 ? k * 2 : 2 - k * 2);
+  };
+
+  function buildSteps(idx) {
+    const phrase = data.phrases[idx];
+    const S = [];
+    const note = (which, on) => () => { notes[which].visible = on; };
+
+    /* ── Aula 1: il giro completo ── */
+    S.push({ dur: 2.4, tick: (l) => moveToken(demo.path[0], demo.path[1], l / 2.4) });
+    S.push({ dur: 1.6, enter: note('usciere', true), exit: note('usciere', false) });
+    S.push({ dur: 2.6, tick: (l) => moveToken(demo.path[1], demo.path[2], l / 2.6) });
+    S.push({ dur: 2, enter: note('attention', true), exit: note('attention', false) });
+    S.push({ dur: 2.6, tick: (l) => moveToken(demo.path[2], demo.path[3], l / 2.6) });
+    S.push({
+      dur: 1.8,
+      enter: () => { notes.prof.visible = true; profBoard.userData.setCalled([]); },
+      exit: () => { notes.prof.visible = false; },
+    });
+    S.push({
+      dur: 4.6,
+      enter: () => { seTag.visible = true; profBoard.userData.setCalled(CALLED); },
+      tick: (local) => studentsWalk(local),
+    });
+
+    /* ── Aula 2, 3, 4: rientro e giro veloce ── */
+    S.push({
+      dur: 2.2,
+      enter: () => { setAula(2); notes.stesso.visible = true; },
+      exit: () => { notes.stesso.visible = false; },
+      tick: (l) => moveToken(demo.path[3], demo.path[2], l / 2.2),
+    });
+    S.push({ dur: 1.3, enter: () => { setAula(3); notes.attention.visible = true; }, exit: () => { notes.attention.visible = false; } });
+    S.push({ dur: 1.5, enter: () => { setAula(4); }, tick: (l) => moveToken(demo.path[2], demo.path[3], l / 1.5) });
+
+    /* ── lampo: dalla 5 alla 39, il token rimbalza tra attention e professore ── */
+    S.push({
+      dur: 3.6,
+      enter: () => setAula(5),
+      tick: (l) => {
+        const legs = 35;
+        const prog = (l / 3.6) * legs;
+        const idx = Math.min(legs - 1, Math.floor(prog));
+        const k = prog - idx;
+        const e = k < 0.5 ? k * 2 : 2 - k * 2;
+        moveToken(demo.path[3], demo.path[2], idx % 2 ? 1 - e : e);
+        setAula(5 + idx);
+      },
+      exit: () => setAula(40),
+    });
+
+    /* ── Aula 40: l'ultimo giro ── */
+    S.push({
+      dur: 2.6,
+      enter: () => { setAula(40); notes.attention.visible = true; },
+      exit: () => { notes.attention.visible = false; },
+      tick: (l) => roundTrip(l, 2.6),
+    });
+
+    /* ── decodifica ── */
+    S.push({
+      dur: 2.6,
+      enter: resetStudents,
+      tick: (l) => moveToken(demo.path[3], DEC, l / 2.6),
+      exit: () => {
+        tokenMesh.visible = false;
+        resultPanel.userData.setResult(phrase.text, phrase.completion, phrase.candidates);
+        notes.done.visible = true;
+      },
+    });
+    S.push({ dur: 3 });
+    S.push({ dur: 4, enter: () => { resetStudents(); notes.done.visible = false; } });
+    return S;
   }
 
-  const PHASE_TIME = [0, 2.4, 1.6, 2.6, 2, 2.6, 1.8, 4.6, 2.2, 5];
+  function startDemo(idx) {
+    demo.active = true;
+    demo.step = 0;
+    demo.t = 0;
+    demo.aula = 1;
+    demo.phraseIdx = idx;
+    setAula(1);
+    resetStudents();
+    profBoard.userData.setCalled([]);
+    for (const n of Object.values(notes)) n.visible = false;
+    tokenMesh.visible = true;
+    tokenMesh.position.copy(demo.path[0]);
+    steps = buildSteps(idx);
+  }
 
   function tickDemo(dt, t) {
     if (!demo.active) return;
     demo.t += dt;
-    while (demo.t > PHASE_TIME[demo.phase]) {
-      demo.t -= PHASE_TIME[demo.phase];
-      demo.phase++;
-      if (demo.phase === 2) notes.usciere.visible = true;
-      if (demo.phase === 3) { notes.usciere.visible = false; demo.seg = 1; }
-      if (demo.phase === 4) notes.attention.visible = true;
-      if (demo.phase === 5) { notes.attention.visible = false; demo.seg = 2; }
-      if (demo.phase === 6) {
-        notes.prof.visible = true;
-        profBoard.userData.setCalled([]);
-      }
-      if (demo.phase === 7) {
-        notes.prof.visible = false;
-        seTag.visible = true;
-        profBoard.userData.setCalled(CALLED);
-      }
-      if (demo.phase === 8) {
-        for (const c of called) c.tag.visible = true;
-        seTag.visible = true;
-        const p = data.phrases[demo.phraseIdx];
-        notes.done.visible = true;
-        // ridisegna il pannello risultato con la frase completata
-        resultPanel.userData.setResult(`${p.text.replace('___', p.completion)}`);
-      }
-      if (demo.phase >= 9) {
-        demo.active = false;
-        demo.phase = 0;
-        demo.t = 0;                    // evita che il avanzamento di fase riparta da sé
-        tokenMesh.visible = false;
-        afterDemo = t;
-      }
+    let guard = 0;
+    while (demo.step < steps.length && demo.t >= steps[demo.step].dur && guard++ < 60) {
+      const st = steps[demo.step];
+      demo.t -= st.dur;
+      st.exit?.();
+      demo.step++;
+      steps[demo.step]?.enter?.();
     }
-
-    // token in viaggio nelle fasi 1, 3, 5
-    if (demo.phase === 1 || demo.phase === 3 || demo.phase === 5) {
-      const a = demo.path[demo.seg];
-      const b = demo.path[demo.seg + 1];
-      const k = Math.min(1, demo.t / PHASE_TIME[demo.phase]);
-      const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-      tokenMesh.position.lerpVectors(a, b, e);
-      tokenMesh.rotation.y += dt * 5;
-      tokenMesh.position.y += Math.sin(t * 6) * 0.08;
+    if (demo.step >= steps.length) {
+      demo.active = false;
+      demo.step = 0;
+      demo.t = 0;
+      afterDemo = t;
+      return;
     }
-    // usciere e attention e professore "parlano" con le braccia
-    const talking = demo.phase === 2 || demo.phase === 4 || demo.phase === 6 || demo.phase === 7;
-
-    // static expert: alla cattedra dalla fase 7
-    if (demo.phase >= 7) {
-      const k = demo.phase === 7 ? Math.min(1, demo.t / 1.4) : 1;
-      walk(staticExpert, seSeat, seSpot, k);
-      staticExpert.animate(dt, t, { move: 0, talking: talking });
-    } else {
-      staticExpert.animate(dt, t, { move: 0 });
-    }
-
-    // gli 8 convocati: partenza scaglionata nella fase 7
-    if (demo.phase >= 7) {
-      called.forEach((c, i) => {
-        const start = i * 0.4;
-        const local = demo.phase === 7 ? demo.t - start : 99;
-        const k = Math.max(0, Math.min(1, local / 1.5));
-        if (k > 0) {
-          walk(c.fig, c.seatPos, c.spotPos, k);
-          if (k >= 1) c.tag.visible = true;
-        }
-        c.fig.animate(dt, t, { move: 0, talking: talking });
-      });
-    } else {
-      for (const c of called) c.fig.animate(dt, t, { move: 0 });
-    }
-    if (demo.phase === 9 && demo.t > 4) {
-      for (const c of called) c.tag.visible = false;
-      seTag.visible = false;
-      notes.done.visible = false;
-    }
+    steps[demo.step].tick?.(demo.t);
+    // gli studenti convocati "parlano" durante tutta la parte di aula
+    const talking = demo.active && demo.step <= 11;
+    staticExpert.animate(dt, t, { move: 0, talking: talking && demo.step >= 6 });
+    for (const c of called) c.fig.animate(dt, t, { move: 0, talking: talking && demo.step >= 6 });
   }
 
   let afterDemo = -1;
+  const aulaChip = document.getElementById('aula-chip');
+  const chipNum = document.getElementById('aula-num');
 
   return {
     group,
@@ -616,7 +715,7 @@ export function buildRoom4(kit, flat, group, data = ROOMS[3]) {
     spawnHeading: 0,
     exit: { position: new THREE.Vector3(0, 0, HALL4.z1 - 2.4), radius: 6, label: 'Fine del percorso' },
     bounds: { minX: -15.2, maxX: 15.2, minZ: HALL4.z0 + 0.8, maxZ: HALL4.z1 - 0.8 },
-    cameraBounds: { minX: -15, maxX: 15, minY: 2, maxY: 16, minZ: HALL4.z0 + 1, maxZ: HALL4.z1 - 1 },
+    cameraBounds: { minX: -15, maxX: 15, minY: 2, maxY: 17.8, minZ: HALL4.z0 + 1, maxZ: HALL4.z1 - 1 },
     colliders: [
       ...stations.map((s) => ({ minX: s.position.x - 1, maxX: s.position.x + 1, minZ: s.position.z - 1, maxZ: s.position.z + 1 })),
       { minX: guidePos.x - 0.8, maxX: guidePos.x + 0.8, minZ: guidePos.z - 0.8, maxZ: guidePos.z + 0.8 },
@@ -635,17 +734,34 @@ export function buildRoom4(kit, flat, group, data = ROOMS[3]) {
     get demoActive() {
       return demo.active;
     },
-    /** Durante la demo la camera non segue il giocatore: segue il token e poi
-        incornicia la lavagna, così la lezione si vede sempre bene. */
+    get aulaNumber() {
+      return demo.aula;
+    },
+    get demoStep() {
+      return demo.step;
+    },
+    get debugResult() {
+      return resultData;
+    },
+    /** Durante la demo la camera non segue il giocatore: tre regie a seconda del
+        passo — il token in viaggio, la chiamata alla lavagna, la decodifica. */
     updateCinematic(dt, t, camera) {
-      if (demo.phase >= 7) {
+      if (demo.step >= 12) {
+        // decodifica: il pannello con i candidati e la parola
+        camera.position.lerp(_camC, 1 - Math.exp(-dt * 2.2));
+        camera.lookAt(_camLookC);
+        return;
+      }
+      if (demo.step >= 6) {
+        // chiamata degli studenti: angolo alto su lavagna e classe
         camera.position.lerp(_camA, 1 - Math.exp(-dt * 2.2));
         camera.lookAt(_camLookA);
         return;
       }
       if (tokenMesh.visible) {
+        // il token in viaggio, seguito dall'alto
         _camB.copy(tokenMesh.position);
-        _camB.x += 8.5;                     // vista laterale alta, dall'interno dell'aula
+        _camB.x += 9;
         _camB.y = tokenMesh.position.y + 8.5;
         _camB.z = Math.max(tokenMesh.position.z + 5, -10.5);
         camera.position.lerp(_camB, 1 - Math.exp(-dt * 2.6));
@@ -659,6 +775,12 @@ export function buildRoom4(kit, flat, group, data = ROOMS[3]) {
     update(dt, t, playerPos, camera) {
       if (demo.active && camera) this.updateCinematic(dt, t, camera);
       tickDemo(dt, t);
+      // indicatore AULA N nell'HUD: sempre leggibile, qualunque inquadratura
+      const chip = aulaChip;
+      if (chip) {
+        chip.hidden = !demo.active;
+        if (chipNum.textContent !== String(demo.aula)) chipNum.textContent = demo.aula;
+      }
       void afterDemo;
       for (const s of stations) {
         if (s.ring.visible) {
@@ -677,6 +799,8 @@ export function buildRoom4(kit, flat, group, data = ROOMS[3]) {
 
 const _camA = new THREE.Vector3(-10, 13.5, 6);        // cravale: lavagna, cattedra e studenti
 const _camLookA = new THREE.Vector3(0, 3.5, 15);
+const _camC = new THREE.Vector3(2.5, 7, 11.5);        // decodifica: il pannello dei candidati
+const _camLookC = new THREE.Vector3(9, 4.5, 21);
 const _camB = new THREE.Vector3();
 
 function faceNearby(fig, origin, restYaw, playerPos, dt, range = 9) {

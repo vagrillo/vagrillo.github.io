@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-const PITCH = [0.16, 1.12];       // inclinazione minima e massima, in radianti
+const PITCH = [0.32, 1.15];       // inclinazione minima e massima: mai in prima persona
 const DISTANCE = [8, 21];
 const SHOULDER = 3.4;             // altezza del punto guardato sopra i piedi
 const LOOK = new THREE.Vector3();
@@ -18,7 +18,7 @@ export class FollowCamera {
     this.camera = camera;
     this.cameraBounds = room.cameraBounds;
     this.yaw = room.spawnHeading;
-    this.pitch = 0.44;
+    this.pitch = 0.72;                // vista dall'alto, stile drone
     this.distance = 16;
     this.targetDistance = 16;
     this.position = new THREE.Vector3();

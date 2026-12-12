@@ -227,6 +227,26 @@ kbd {
 }
 .dots i.done { background: var(--gold-300); box-shadow: none; transform: scale(1.15); }
 
+.aula-chip {
+  position: absolute;
+  left: 50%; top: 12px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: baseline;
+  gap: .45em;
+  background: var(--navy-800);
+  color: var(--on-navy-2);
+  border-radius: 999px;
+  padding: .4em 1.1em;
+  box-shadow: 0 4px 0 var(--navy-950), 0 12px 28px rgba(13, 30, 49, .26);
+}
+.aula-chip b {
+  font: 800 1.35em/1 var(--font-display);
+  color: var(--gold-100);
+  font-variant-numeric: tabular-nums;
+}
+.aula-chip span { font: 600 .85em/1 var(--font-body); }
+
 .prompt {
   position: absolute;
   left: 50%;
@@ -737,6 +757,26 @@ kbd {
   }
   .joystick.active .stick { background: var(--gold-300); }
   .hud-help { display: none; }
-  .prompt { bottom: 170px; }
+  .aula-chip {
+  position: absolute;
+  left: 50%; top: 12px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: baseline;
+  gap: .45em;
+  background: var(--navy-800);
+  color: var(--on-navy-2);
+  border-radius: 999px;
+  padding: .4em 1.1em;
+  box-shadow: 0 4px 0 var(--navy-950), 0 12px 28px rgba(13, 30, 49, .26);
+}
+.aula-chip b {
+  font: 800 1.35em/1 var(--font-display);
+  color: var(--gold-100);
+  font-variant-numeric: tabular-nums;
+}
+.aula-chip span { font: 600 .85em/1 var(--font-body); }
+
+.prompt { bottom: 170px; }
   .deck-hint { display: none; }
 }

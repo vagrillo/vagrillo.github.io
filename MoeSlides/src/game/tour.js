@@ -10,7 +10,7 @@ import * as THREE from 'three';
  */
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
-const NOMINAL_DEMO = 26;
+const NOMINAL_DEMO = 39;
 
 /* ───────────────────────── Scaletta ───────────────────────── */
 
@@ -72,7 +72,7 @@ const SHOTS = [
   },
   {
     room: 4, demo: 0, dur: NOMINAL_DEMO, cinematic: true, title: 'La lezione',
-    caption: 'Il token viaggia, l\u2019attention ordina i 256 esperti, il professore chiama 1 + 8.',
+    caption: 'Il token attraversa le 40 aule, poi la decodifica scrive la parola finale.',
     p0: V(-10, 13.5, 6), l0: V(0, 3.5, 15), p1: V(-10, 13.5, 6), l1: V(0, 3.5, 15),
   },
   {

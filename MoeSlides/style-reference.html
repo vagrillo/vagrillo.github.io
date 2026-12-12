@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Riferimento di stile · MoESlides</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="src/styles/fonts.css">
+  <link rel="stylesheet" href="src/styles/tokens.css">
+  <link rel="stylesheet" href="src/styles/ui.css">
+  <link rel="stylesheet" href="src/styles/reference.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/three.module.js" } }
+  </script>
+</head>
+<body class="ref">
+  <header class="ref-hero">
+    <div>
+      <p class="eyebrow">MoESlides · GDG DevFest Messina 2026</p>
+      <h1 class="sticker">Riferimento<br>di stile</h1>
+      <p class="ref-lead">Tutto ciò che appare nel gioco — colori, caratteri, componenti, loghi, mondo 3D —
+        deriva da un'unica fonte: la locandina dell'evento. Questa pagina mostra le regole e i pezzi
+        riusabili, e vive degli stessi file del gioco: se cambia un token, cambiano entrambi.</p>
+      <nav class="ref-nav">
+        <a class="bar bar-cyan" href="index.html">Apri il gioco</a>
+        <a class="pill" href="lab.html?view=lineup">Laboratorio 3D</a>
+      </nav>
+    </div>
+    <figure class="ref-source">
+      <img src="volantino.jpg" alt="Locandina del GDG DevFest Messina 2026">
+      <figcaption>La fonte: <code>volantino.jpg</code> (864×1152)</figcaption>
+    </figure>
+  </header>
+
+  <main class="ref-main">
+    <!-- ───────── 1. Che cosa si prende dalla locandina ───────── -->
+    <section class="ref-sec">
+      <h2>1 · Che cosa si prende dalla locandina</h2>
+      <div class="ref-grid-3">
+        <article class="card"><h3>Testo</h3><p>Titolo in <b>Poppins</b> grassetto, riempimento crema e contorno color sabbia.
+          Titoli di sezione in Poppins 700; testo corrente e relatori in <b>Open Sans</b>.
+          Le maiuscole distanziate servono solo per etichette brevi («SPECIAL EDITION», chip dei track).</p></article>
+        <article class="card"><h3>Immagini</h3><p>Illustrazione piatta di Messina: cielo azzurro chiaro, mare a bande
+          con scie di schiuma, montagne azzurre, colline verdi, monumenti color sabbia con ombre scure e tratto
+          uniforme. Nel gioco diventa un mondo 3D toon: stessi colori, tre gradini di luce, contorno costante.</p></article>
+        <article class="card"><h3>Componenti</h3><p>Pillole bianche per i loghi, card navy con angoli arrotondati,
+          righe del programma con l'orario in oro, chip colorati per i track, barra ciano per l'azione principale,
+          striscia bianca in basso con i loghi delle community.</p></article>
+      </div>
+    </section>
+
+    <!-- ───────── 2. Palette ───────── -->
+    <section class="ref-sec">
+      <h2>2 · Palette</h2>
+      <p class="ref-p">Valori misurati sulla locandina e ripuliti dal rumore della compression JPEG. Ogni colore è un
+        token di <code>src/styles/tokens.css</code>, letto sia dalla UI sia dal mondo 3D.</p>
+      <div id="palette"></div>
+    </section>
+
+    <!-- ───────── 3. Tipografia ───────── -->
+    <section class="ref-sec">
+      <h2>3 · Tipografia</h2>
+      <div class="ref-type">
+        <div class="type-row"><span class="type-role">Display · Poppins 800</span><span class="t-display">Truccare il motore</span></div>
+        <div class="type-row"><span class="type-role">Titolo slide · Poppins 700</span><span class="t-h2">Il ritorno: MoE sparse-gated</span></div>
+        <div class="type-row"><span class="type-role">Numeri · Poppins 800</span><span class="t-num">137B&nbsp; 1991&nbsp; 8 + 1</span></div>
+        <div class="type-row"><span class="type-role">Etichette · Poppins 700, maiuscole</span><span class="t-chip">LE ORIGINI · SALA 1</span></div>
+        <div class="type-row"><span class="type-role">Testo · Open Sans 400</span><span class="t-body">Per ogni token si attivano solo k esperti: la capacità cresce, il calcolo resta quasi costante.</span></div>
+        <div class="type-row"><span class="type-role">Strong · Open Sans 700</span><span class="t-strong">REGISTRAZIONE OBBLIGATORIA SU: bit.ly/devfest_me2026</span></div>
+      </div>
+      <div class="ref-grid-2">
+        <div class="card card-navy">
+          <h3>Titolo adesivo</h3>
+          <p class="sticker sticker-demo">Mixture of Experts</p>
+          <pre><code>.sticker {
+  font: 800 … 'Poppins';
+  color: var(--cream);
+  -webkit-text-stroke: .15em var(--tan-600);
+  paint-order: stroke fill;
+  text-shadow: 0 .055em 0 var(--tan-600);
+}</code></pre>
+        </div>
+        <div class="card">
+          <h3>Regole d'uso</h3>
+          <ul class="ref-list">
+            <li>Poppins solo per titoli, anni, numeri ed etichette: mai per il testo corrente.</li>
+            <li>Open Sans a 400 per la prosa, 600 per l'interfaccia, 700 per i richiami.</li>
+            <li>Su navy: bianco per il testo, <code>--on-navy-2</code> per il secondario, oro per i numeri.</li>
+            <li>Nero pieno solo fuori dai pannelli navy: dentro è sempre bianco o grigio-azzurro.</li>
+            <li>I caratteri sono locali (<code>assets/fonts</code>): il gioco funziona senza rete.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────── 4. Componenti ───────── -->
+    <section class="ref-sec">
+      <h2>4 · Componenti dell'interfaccia</h2>
+      <div class="ref-grid-2">
+        <article class="card">
+          <h3>Pillole e chip</h3>
+          <div class="ref-row">
+            <span class="pill">DevFest Track</span>
+            <span class="chip" style="background:var(--gold-400);color:var(--navy-900)">Builder Track</span>
+            <span class="chip" style="background:var(--mint-200);color:var(--teal-700)">Developer Track</span>
+            <span class="chip" style="background:var(--cyan-400);color:var(--on-cyan)">SALA 1</span>
+            <span class="chip" style="background:var(--navy-800);color:var(--gold-100)">LE ORIGINI</span>
+          </div>
+          <h3>Barre</h3>
+          <div class="bar bar-navy">
+            <span class="bar-item"><span><b>18 Dicembre 2026</b><small>ore 17:35</small></span></span>
+            <span class="bar-sep"></span>
+            <span class="bar-item"><span><b>Aula Magna “G. Smiroldo”</b><small>IIS Verona Trento</small></span></span>
+          </div>
+          <div class="ref-row">
+            <button class="bar bar-cyan" type="button">Entra nella Sala 1</button>
+            <button class="btn-ghost" type="button">Torna al titolo</button>
+          </div>
+        </article>
+        <article class="card">
+          <h3>Di gioco</h3>
+          <div class="ref-row">
+            <button class="prompt static" type="button"><kbd>E</kbd><span>Apri la scheda · 1991</span></button>
+          </div>
+          <div class="ref-row">
+            <div class="tag static"><b>La Professoressa</b><span>Perché una sola rete deve saper fare tutto?</span></div>
+          </div>
+          <div class="ref-row">
+            <span class="hud-help static"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> cammina <i>·</i> <kbd>E</kbd> interagisci <i>·</i> <kbd>Esc</kbd> pausa</span>
+          </div>
+          <div class="ref-row">
+            <span class="chip-room"><b>Sala 1</b><span>La storia dei Mixture of Experts</span></span>
+            <span class="chip-progress"><span>3 / 7 tappe</span><span class="dots"><i class="done"></i><i class="done"></i><i class="done"></i><i></i><i></i><i></i><i></i></span></span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ───────── 5. Slide ───────── -->
+    <section class="ref-sec">
+      <h2>5 · Slide</h2>
+      <p class="ref-p">Formato landscape fisso 1280×720, scalato per stare nello schermo. Ogni pagina porta il titolo
+        dello speech con autore e data in alto, il pannello navy con anno, epoca, titolo, testo e numeri, e in basso la
+        striscia bianca con i loghi della locandina. Esempio reale, generato dallo stesso codice del gioco:</p>
+      <div class="ref-slide"><div id="ref-slide-1"></div><div id="ref-slide-2"></div></div>
+      <div class="ref-grid-3 ref-notes">
+        <p><b>Anno + chip</b> in alto a sinistra riprendono le schede sulla parete della sala.</p>
+        <p><b>Numeri</b> in oro a destra: sono ciò che il pubblico deve ricordare.</p>
+        <p><b>Fonte</b> in fondo al pannello: ogni dato è verificabile dalla scheda.</p>
+      </div>
+    </section>
+
+    <!-- ───────── 6. Loghi ───────── -->
+    <section class="ref-sec">
+      <h2>6 · Loghi</h2>
+      <p class="ref-p">Ritagliati dalla locandina (<code>tools/extract_logos.py</code>) e ingranditi quattro volte.
+        Vanno <b>solo su fondo bianco</b>: hanno l'anti-aliasing chiaro della locandina. Per la stampa conviene
+        sostituirli con le versioni vettoriali, mantenendo gli stessi nomi di file in <code>assets/logos/</code>.</p>
+      <div class="ref-logos" id="logos"></div>
+    </section>
+
+    <!-- ───────── 7. Mondo 3D ───────── -->
+    <section class="ref-sec">
+      <h2>7 · Mondo 3D</h2>
+      <p class="ref-p">Stile «mattoncini»: tutto è costruito con primitive toon. Ogni superficie ha tre gradini di luce
+        e un contorno dello stesso spessore, come il tratto dell'illustrazione. I personaggi sono minifigure:
+        teste cilindriche gialle, torso trapezoidale, mani a C.</p>
+      <div class="ref-shots">
+        <figure><img src="assets/style/lineup.png" alt="Schieramento delle minifigure"><figcaption><b>Personaggi.</b>
+          Ogni parte in movimento è un pezzo unico. Volto: due occhi, sopracciglia, bocca; stampe sul torso
+          (maglietta, camicia, camice, felpa, salopette).</figcaption></figure>
+        <figure><img src="assets/style/materials.png" alt="Materiali e primitive"><figcaption><b>Materiali.</b>
+          Un gradiente a tre gradini, contorno di 2,3 px (sabbia scura per pietra e legno), luci: sole caldo + cielo freddo.</figcaption></figure>
+        <figure><img src="assets/style/emblems.png" alt="Sculture delle sette tappe"><figcaption><b>Sculture.</b>
+          Una metafora in mattoncini per ogni tappa: esperti e gate, sparsità, scala, router, esperto condiviso, griglia 256.</figcaption></figure>
+        <figure><img src="assets/style/world.png" alt="La sala vista dal mare"><figcaption><b>L'esterno.</b>
+          Colonnato, tetto verde, banchina, Duomo e Madonnina: la Messina della locandina.</figcaption></figure>
+        <figure><img src="assets/style/hall.png" alt="Interno della sala dall'ingresso"><figcaption><b>L'interno.</b>
+          Pavimento a scacchi, bandierine, striscione, la Guida all'ingresso.</figcaption></figure>
+        <figure><img src="assets/style/timeline.png" alt="La parete della timeline"><figcaption><b>La timeline.</b>
+          Sette schede sulla parete, sculture sulle pedane, anni sul pavimento, un esperto per tappa.</figcaption></figure>
+      </div>
+      <div class="card card-navy">
+        <h3>Misure</h3>
+        <ul class="ref-list">
+          <li><b>1 unità</b> = passo di un perno. Un mattone è alto 1,2 unità; una minifigure 4,88.</li>
+          <li><b>Sala 1</b>: 22 × 76 unità, altezza 16. Tappe distanziate di 9 unità.</li>
+          <li><b>Camera</b>: terza persona, 46° di campo, 7–19 unità di distanza.</li>
+          <li><b>Contorno</b>: 2,3 px sui personaggi, 2,4 sulle costruzioni, 3,2 sulle nuvole.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ───────── 8. Da decidere ───────── -->
+    <section class="ref-sec">
+      <h2>8 · Da decidere insieme</h2>
+      <ol class="ref-list ref-open">
+        <li>Quanto è «piena» la sala: oggi è una galleria lunga con la timeline su una parete. Meglio così, o più corta e più affollata?</li>
+        <li>Le slide: quantità di testo per pagina ed eventuale modalità «solo immagini» per chi presenta.</li>
+        <li>I personaggi: bastano sette esperti più la Guida, o servono studenti in giro per la sala?</li>
+        <li>I nomi dei personaggi (la Professoressa, il Ricercatore, l'Architetta…) e il tono delle battute.</li>
+        <li>Suono: passi, «clic» dei mattoncini, una voce per la Guida.</li>
+      </ol>
+    </section>
+
+    <!-- ───────── 9. Come è organizzato ───────── -->
+    <section class="ref-sec">
+      <h2>9 · Come è organizzato</h2>
+      <pre class="ref-tree"><code>index.html              il gioco
+style-reference.html    questa pagina
+lab.html                laboratorio 3D (viste isolate, misure di prestazioni)
+serve.py                server locale:  python3 serve.py  →  http://localhost:8080
+src/
+  content/chapters.js   Tutti i testi: sale, tappe, personaggi, slide, fonti
+  rooms/room1.js        La sala: geometria, schede sulla parete, personaggi, limiti
+  world/                ambiente (mare, cielo, colline), mattoncini, monumenti, sculture
+  entities/minifig.js   Le minifigure e la loro animazione
+  game/                 input, personaggio, camera, HUD, slide, stati del gioco
+  core/                 motore, materiali toon, contorno, fusione delle mesh, palette
+  styles/               tokens.css (i colori), ui.css, caratteri
+assets/
+  logos/  fonts/  style/
+tools/
+  extract_logos.py      rifà i loghi dalla locandina
+  shot.py               screenshot di una pagina
+  play_test.py          percorso di prova del gioco
+  check-syntax.mjs      controllo di sintassi dei moduli</code></pre>
+      <div class="ref-grid-2">
+        <div class="card"><h3>Per aggiungere una tappa</h3><p>In <code>chapters.js</code> si aggiunge un oggetto a
+          <code>stations</code> (anno, epoca, battuta, personaggio, <code>slides</code>). La sala la disegna da sola:
+          scheda sulla parete, pedana, anno sul pavimento, esperto. La scultura si sceglie tra quelle di
+          <code>world/emblems.js</code>.</p></div>
+        <div class="card"><h3>Per aggiungere una sala</h3><p>Una nuova <code>rooms/roomN.js</code> con lo stesso
+          contratto della Sala 1 (punto d'ingresso, limiti, ostacoli, interazioni, <code>update</code>) e una voce in
+          <code>ROOMS</code>. Movimento, camera, dialoghi e slide sono già pronte.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="strip ref-footer">
+    <div class="logos">
+      <img src="assets/logos/gdg.png" alt="Google Developer Groups">
+      <img src="assets/logos/gdg-nebrodi-h.png" alt="GDG Nebrodi">
+      <img src="assets/logos/iis-verona-trento-h.png" alt="IIS Verona Trento">
+      <img src="assets/logos/devfest-mediterranean.png" alt="DevFest Mediterranean">
+      <img src="assets/logos/wtm-italia.png" alt="Women Techmakers Italia">
+      <img src="assets/logos/flutter-messina.png" alt="Flutter Messina">
+    </div>
+    <p>Truccare il motore in un modello Mixture of Experts · Vincenzo Agrillo · 18 Dicembre 2026</p>
+  </footer>
+
+  <script type="module">
+    import { buildSlide } from './src/game/slides.js';
+    import { ROOMS } from './src/content/chapters.js';
+
+    /* palette: generata dai token, così è sempre allineata */
+    const GROUPS = [
+      { title: 'Navy', note: 'pannelli, card, barre', items: [
+        ['--navy-950', 'ombra dei pannelli'], ['--navy-900', 'titolo, chip'], ['--navy-800', 'pannelli delle slide'], ['--navy-700', 'barre info'],
+        ['--navy-600', 'contenitori'], ['--navy-500', 'linee'],
+        ['--on-navy', 'testo'], ['--on-navy-2', 'testo secondario'], ['--on-navy-3', 'testo terziario'],
+      ] },
+      { title: 'Ciano e oro', note: 'azioni, anni, numeri', items: [
+        ['--cyan-300', 'evidenziazioni'], ['--cyan-400', 'azione principale, barra'], ['--cyan-500', 'collegamenti'], ['--cyan-700', 'testo su chiaro'], ['--on-cyan', 'testo su ciano'],
+        ['--gold-100', 'anni e numeri'], ['--gold-300', 'tappa vista'], ['--gold-400', 'pillola gialla'], ['--gold-500', 'pietra, evidenzia 3D'], ['--gold-600', 'ombra dell\'oro'],
+      ] },
+      { title: 'Colori Google', note: 'decorazioni ed esperti', items: [
+        ['--blue-500', 'puntino, tute'], ['--red-500', 'cancelletto'], ['--yellow-500', 'cerchio'], ['--green-500', 'cancelletto'],
+        ['--mint-200', 'chip Developer'], ['--sky-200', 'strisce'], ['--lime-200', 'strisce'], ['--pink-200', 'cerchio'],
+      ] },
+      { title: 'Fondi e inchiostro', note: 'superfici chiare', items: [
+        ['--paper', 'fondo pagina'], ['--white', 'pillole, strisce'], ['--cream', 'riempimento del titolo'], ['--tan-600', 'contorno del titolo'], ['--ink', 'testo'], ['--ink-2', 'testo secondario'],
+      ] },
+      { title: 'Mondo 3D', note: 'usati dentro la scena', items: [
+        '--c3d-outline', '--c3d-outline-warm', '--c3d-sky-top', '--c3d-sky-horizon', '--c3d-cloud-line', '--c3d-sea-deep', '--c3d-sea-mid', '--c3d-sea-light', '--c3d-foam',
+        '--c3d-mountain-far', '--c3d-hill', '--c3d-hill-teal', '--c3d-grass', '--c3d-leaf', '--c3d-sand-light', '--c3d-sand', '--c3d-sand-dark', '--c3d-stone', '--c3d-stone-dark',
+        '--c3d-roof', '--c3d-wood', '--c3d-wood-dark', '--c3d-minifig-yellow', '--c3d-gold',
+      ] },
+    ];
+    const value = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim().toUpperCase();
+    document.getElementById('palette').innerHTML = GROUPS.map((group) => `
+      <h3>${group.title} <small>${group.note}</small></h3>
+      <div class="swatches">${group.items.map((item) => {
+        const [name, use] = Array.isArray(item) ? item : [item, ''];
+        return `<figure class="swatch"><i style="background:var(${name})"></i>
+          <figcaption><b>${name.replace(/^--/, '')}</b><span>${value(name)}</span><small>${use}</small></figcaption></figure>`;
+      }).join('')}</div>`).join('');
+
+    /* loghi */
+    const LOGOS = [
+      ['gdg-nebrodi', 'GDG Nebrodi · lockup grande'], ['gdg', 'Google Developer Groups · orizzontale'], ['gdg-nebrodi-h', 'GDG Nebrodi · orizzontale'],
+      ['iis-verona-trento', 'IIS Verona Trento · lockup grande'], ['iis-verona-trento-h', 'IIS Verona Trento · orizzontale'],
+      ['devfest-mediterranean', 'DevFest Mediterranean'], ['wtm-italia', 'Women Techmakers Italia'], ['flutter-messina', 'Flutter Messina'],
+      ['messina-in-tasca', 'Messina in Tasca · badge circolare'],
+    ];
+    document.getElementById('logos').innerHTML = LOGOS.map(([file, alt]) =>
+      `<figure class="ref-logo"><img src="assets/logos/${file}.png" alt="${alt}"><figcaption>${file}.png</figcaption></figure>`).join('');
+
+    /* due slide reali: la prima pagina e una con tabella */
+    const stations = ROOMS[0].stations;
+    const pages = [];
+    stations.forEach((station, i) => station.slides.forEach((slide) => pages.push({ slide, station, i })));
+    [['ref-slide-1', 0], ['ref-slide-2', pages.findIndex((p) => p.slide.table && p.i === 3)]].forEach(([id, index]) => {
+      const page = pages[index];
+      const slot = document.getElementById(id);
+      slot.append(buildSlide(page, ROOMS[0].number, index + 1, pages.length));
+      // la pagina è 1280×720 e va ridotta a misura di contenitore
+      new ResizeObserver(() => slot.firstElementChild.style.setProperty('--slide-scale', slot.clientWidth / 1280)).observe(slot);
+    });
+  </script>
+</body>
+</html>

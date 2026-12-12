@@ -1,0 +1,691 @@
+import * as THREE from 'three';
+import { token, col } from '../core/palette.js';
+import { canvasTexture, chip, fitFont, panel } from '../core/text3d.js';
+import { PartBag } from '../core/merge.js';
+import { createMinifig } from '../entities/minifig.js';
+import { ROOMS } from '../content/chapters.js';
+
+const HALF_PI = Math.PI / 2;
+const PI = Math.PI;
+const T = token;
+
+/* ───────────────────────── Misure Sala 4 ─────────────────────────
+ * L'aula universitaria: il token entra, l'usciere lo consegna al robottino
+ * attention (che ordina i 256 esperti), il professore chiama alla lavagna
+ * lo static expert e i primi 8 della lista. I posti della classe sono gli
+ * esperti: la dimostrazione è la lezione.
+ * x: -16 … +16   z: -44 (ingresso) … +30 (lavagna del professore)
+ */
+export const HALL4 = { x0: -16, x1: 16, z0: -44, z1: 30, h: 20 };
+
+const SAND = '--c3d-sand';
+const SAND_D = '--c3d-sand-dark';
+const WARM = '--c3d-outline-warm';
+
+const SPAWN4 = new THREE.Vector3(-1.5, 0, -36);
+
+/* sedie degli 8 convocati: (x, z, riga) — le prime due file, con corridoio centrale libero */
+const CALLED_SEATS = [
+  { x: -4.2, z: 4 }, { x: 4.2, z: 4 }, { x: -2.4, z: 4.4 }, { x: 2.4, z: 4.4 },
+  { x: -5, z: 7.2 }, { x: 5, z: 7.2 }, { x: -2, z: 7.6 }, { x: 2, z: 7.6 },
+];
+/* nomi e rank degli 8 convocati (pionieri dell'informatica, per gusto) */
+const CALLED = [
+  { name: 'Ada', rank: 3, torso: '--red-500', hair: 'bun', hairColor: '--c3d-hair-black' },
+  { name: 'Grace', rank: 7, torso: '--blue-500', hair: 'long', hairColor: '--c3d-hair-brown' },
+  { name: 'Alan', rank: 12, torso: '--green-500', hair: 'short', hairColor: '--c3d-hair-brown' },
+  { name: 'Edsger', rank: 19, torso: '--gold-500', hair: 'short', hairColor: '--c3d-hair-grey' },
+  { name: 'Donald', rank: 45, torso: '--mint-200', hair: 'short', hairColor: '--c3d-hair-black' },
+  { name: 'Barbara', rank: 88, torso: '--pink-200', hair: 'long', hairColor: '--c3d-hair-blond' },
+  { name: 'John', rank: 150, torso: '--yellow-300', hair: 'cap', hairColor: '--navy-900' },
+  { name: 'Margaret', rank: 201, torso: '--lime-200', hair: 'bun', hairColor: '--c3d-hair-brown' },
+];
+
+/* ───────────────────────── Pannelli ───────────────────────── */
+
+function drawComponentBoard(comp) {
+  return (ctx, w) => {
+    const s = w / 1024;
+    ctx.scale(s, s);
+    const W = 1024;
+    ctx.fillStyle = T('--navy-800');
+    ctx.fillRect(0, 0, W, 666);
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = T('--gold-100');
+    fitFont(ctx, comp.id, 800, 'Poppins', comp.id.length > 11 ? 100 : 150, 900);
+    ctx.fillText(comp.id, 64, 180);
+    ctx.font = '700 30px Poppins';
+    const label = comp.category.toUpperCase();
+    const cw = ctx.measureText(label).width + 44;
+    chip(ctx, W - 64 - cw, 56, label, { bg: T(comp.accent), fg: T('--navy-900'), size: 30, weight: 700 });
+    ctx.fillStyle = '#FFFFFF';
+    comp.title.forEach((line, i) => {
+      fitFont(ctx, line, 700, 'Poppins', 72, W - 128);
+      ctx.fillText(line, 64, 320 + i * 88);
+    });
+    ctx.fillStyle = T('--navy-500');
+    ctx.fillRect(64, 450, W - 128, 4);
+    ctx.fillStyle = T('--on-navy-2');
+    fitFont(ctx, comp.by, 600, '"Open Sans"', 36, W - 128);
+    ctx.fillText(comp.by, 64, 520);
+    ctx.fillStyle = T('--cyan-300');
+    fitFont(ctx, comp.hook, 400, '"Open Sans"', 36, W - 128);
+    ctx.fillText(comp.hook, 64, 586);
+  };
+}
+
+function drawBanner(side) {
+  return (ctx, w) => {
+    const s = w / 1536;
+    ctx.scale(s, s);
+    ctx.fillStyle = T('--navy-800');
+    ctx.fillRect(0, 0, 1536, 384);
+    ctx.fillStyle = T('--gold-400');
+    ctx.fillRect(0, 0, 1536, 14);
+    ctx.textBaseline = 'alphabetic';
+    if (side === 'front') {
+      ctx.fillStyle = T('--gold-100');
+      ctx.font = '800 110px Poppins';
+      ctx.fillText('SALA 4', 64, 220);
+      ctx.fillStyle = T('--navy-500');
+      ctx.fillRect(560, 88, 4, 208);
+      ctx.fillStyle = '#FFFFFF';
+      fitFont(ctx, 'DENTRO QWEN4-35B-A3B', 700, 'Poppins', 92, 900);
+      ctx.fillText('DENTRO QWEN4-35B-A3B', 624, 170);
+      fitFont(ctx, 'AULA UNIVERSITARIA DEGLI ESPERTI', 700, 'Poppins', 74, 900);
+      ctx.fillText('AULA UNIVERSITARIA DEGLI ESPERTI', 624, 290);
+    } else {
+      ctx.textAlign = 'center';
+      ctx.fillStyle = T('--gold-100');
+      ctx.font = '800 190px Poppins';
+      ctx.fillText('1 + 8 ALLA LAVAGNA', 768, 240);
+      ctx.fillStyle = T('--on-navy-2');
+      ctx.font = '600 46px "Open Sans"';
+      ctx.fillText('lo static expert e i primi 8 della lista', 768, 316);
+      ctx.textAlign = 'left';
+    }
+  };
+}
+
+/** Lavagna dell'attention: la classifica dei 256 nomi (prime righe visibili). */
+function drawRankingBoard() {
+  return (ctx, w, h) => {
+    ctx.fillStyle = T('--navy-800');
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = T('--c3d-wood-dark');
+    ctx.lineWidth = w * 0.03;
+    ctx.strokeRect(ctx.lineWidth / 2, ctx.lineWidth / 2, w - ctx.lineWidth, h - ctx.lineWidth);
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = T('--gold-100');
+    ctx.font = `700 ${h * 0.09}px Poppins`;
+    ctx.fillText('CLASSIFICA · 256 ESPERTI', w * 0.07, h * 0.13);
+    ctx.font = `400 ${h * 0.055}px "Open Sans"`;
+    ctx.fillStyle = T('--on-navy-3');
+    ctx.fillText('ordinata dall\u2019attention per questo token', w * 0.07, h * 0.21);
+    const ranks = [3, 7, 12, 19, 45, 88, 150, 201];
+    const names = ['Ada', 'Grace', 'Alan', 'Edsger', 'Donald', 'Barbara', 'John', 'Margaret'];
+    const rowH = h * 0.088;
+    for (let i = 0; i < 8; i++) {
+      const y = h * 0.32 + i * rowH;
+      ctx.fillStyle = i === 0 ? T('--cyan-400') : T('--on-navy-2');
+      ctx.font = `700 ${h * 0.06}px "Open Sans"`;
+      ctx.fillText(`${i + 1}.  ${names[i]} (esperto ${String(ranks[i]).padStart(3, '0')})`, w * 0.07, y);
+      if (i === 0) {
+        ctx.fillStyle = T('--cyan-400');
+        ctx.font = `600 ${h * 0.05}px "Open Sans"`;
+        ctx.fillText('← top-1', w * 0.72, y);
+      }
+    }
+    ctx.fillStyle = T('--on-navy-3');
+    ctx.font = `400 ${h * 0.05}px "Open Sans"`;
+    ctx.fillText('… altri 248 nomi seguono', w * 0.07, h * 0.94);
+  };
+}
+
+/** Lavagna del professore: durante la lezione mostra i convocati. */
+function makeProfBoard() {
+  let called = [];
+  const tex = { needsUpdate: false };
+  const p = panel({
+    w: 13.5, h: 5.4, radius: 0.25, depth: 0.2, px: 96, outline: 0, frame: '--c3d-wood-dark',
+    draw: (ctx, w, h) => {
+      ctx.fillStyle = T('--navy-800');
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = T('--c3d-wood-dark');
+      ctx.lineWidth = w * 0.025;
+      ctx.strokeRect(ctx.lineWidth / 2, ctx.lineWidth / 2, w - ctx.lineWidth, h - ctx.lineWidth);
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = T('--gold-100');
+      ctx.font = `700 ${h * 0.13}px Poppins`;
+      ctx.fillText('ALLA LAVAGNA OGGI', w * 0.05, h * 0.17);
+      const rows = [['Costante — static expert (sempre)', '#F1CB79'], ...called.map((c) => [`${c.name} — esperto ${String(c.rank).padStart(3, '0')}`, '#40DDFD'])];
+      rows.forEach(([text, color], i) => {
+        ctx.fillStyle = color;
+        ctx.font = `700 ${h * 0.1}px "Open Sans"`;
+        ctx.fillText(text, w * 0.07, h * 0.33 + i * h * 0.115);
+      });
+      if (!called.length) {
+        ctx.fillStyle = T('--on-navy-3');
+        ctx.font = `400 ${h * 0.08}px "Open Sans"`;
+        ctx.fillText('…in attesa del token', w * 0.07, h * 0.45);
+      }
+    },
+  });
+  p.userData.setCalled = (list) => {
+    called = list;
+    p.userData.redraw();
+  };
+  return p;
+}
+
+function makeLabel(text, colorToken, w = 2.2) {
+  return panel({
+    w, h: 0.62, radius: 0.18, depth: 0.1, px: 96, outline: 0, frame: '--navy-900',
+    draw: (ctx, cw, ch) => {
+      ctx.fillStyle = T('--navy-900');
+      ctx.fillRect(0, 0, cw, ch);
+      ctx.fillStyle = T(colorToken);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      fitFont(ctx, text, 700, 'Poppins', ch * 0.44, cw * 0.9);
+      ctx.fillText(text, cw / 2, ch / 2 + ch * 0.03);
+    },
+  });
+}
+
+/* ───────────────────────── Struttura dell'aula ───────────────────────── */
+
+function buildAula(kit, flat, group) {
+  const { x0, x1, z0, z1, h } = HALL4;
+  const zc = (z0 + z1) / 2;
+  const len = z1 - z0;
+
+  kit.floor('--c3d-floor-a', '--c3d-floor-b', x0 - 2, z0 - 2, x1 + 2, z1 + 2, { tile: 2, y: -0.4 });
+
+  for (const sign of [-1, 1]) {
+    const x = sign < 0 ? x0 - 1 : x1 + 1;
+    kit.wall(SAND, SAND_D, x, z0 - 2, x, z1 + 2, 0, h, { thickness: 2, seed: 40 + sign });
+    for (let z = z0 + 5; z <= z1 - 5; z += 9) {
+      kit.box('--navy-800', x + sign * 0.1, h * 0.62, z, 0.3, 4.2, 1.4);
+      kit.brick('--gold-500', x + sign * 0.1, h * 0.62 + 2.6, z, 0.6, 1.8, { h: 0.4 });
+    }
+  }
+  // parete d'ingresso con porta + parete della cattedra (pietra, niente finestre)
+  for (const sign of [-1, 1]) {
+    const z = sign < 0 ? z0 - 1 : z1 + 1;
+    const inner = -sign * 0.1;
+    kit.wall(SAND, SAND_D, x0, z, -5, z, 0, h, { thickness: 2, seed: 42 + sign });
+    kit.wall(SAND, SAND_D, 5, z, x1, z, 0, h, { thickness: 2, seed: 44 + sign });
+    kit.wall(SAND, SAND_D, -5, z, 5, z, 10, h, { thickness: 2, seed: 46 + sign });
+    kit.brick('--gold-500', 0, 10, z, 11, 2.6, { h: 0.6 });
+    kit.box('--navy-900', 0, 5, z, 10, 10, 0.6);
+    kit.box('--navy-700', 0, 5, z + inner, 0.22, 10, 0.7);
+  }
+
+  // partizione interna con la porta dell'aula vera e propria
+  const doorZ = -20;
+  kit.wall(SAND, SAND_D, x0, doorZ, -2.6, doorZ, 0, h, { thickness: 1.6, seed: 50 });
+  kit.wall(SAND, SAND_D, 2.6, doorZ, x1, doorZ, 0, h, { thickness: 1.6, seed: 51 });
+  kit.wall(SAND, SAND_D, -2.6, doorZ, 2.6, doorZ, 9, h, { thickness: 1.6, seed: 52 });
+  kit.brick('--gold-500', 0, 9, doorZ, 6, 2, { h: 0.6 });
+  kit.box('--navy-900', 0, 4.5, doorZ, 5.2, 9, 0.5);
+  kit.box('--navy-700', 0, 4.5, doorZ + 0.12, 0.2, 9, 0.6);
+
+  // tavolo-cattedra davanti alla lavagna
+  kit.brick('--c3d-wood', 0, 0, 16.4, 9, 2.2, { h: 1.5 });
+  kit.box('--c3d-wood-dark', 0, 1.6, 16.4, 9.4, 0.3, 2.6);
+
+  // gradoni dell'anfiteatro: 4 file che salgono, corridoio centrale libero
+  const ROWS = [
+    { z: 3.4, y: 0 }, { z: 6.6, y: 0.7 }, { z: 9.8, y: 1.4 }, { z: 13, y: 2.1 },
+  ];
+  for (const [ri, row] of ROWS.entries()) {
+    const y = row.y - 0.35;
+    // due blocchi di gradino con corridoio centrale di 2.4
+    for (const s of [-1, 1]) {
+      kit.box('--c3d-stone', s * 6.4, y + 0.35, row.z, 9.4, 0.7, 2.2);
+      kit.tile('--c3d-sand-light', s * 6.4, y + 0.7, row.z, 9.4, 2.2, { h: 0.1 });
+    }
+    void ri;
+  }
+
+  // soffitto (nessuna ombra)
+  flat.box('--c3d-roof-dark', 0, h + 0.8, zc, 36, 1.6, len + 4);
+  const slope = Math.atan2(5.4, 18);
+  flat.obox('--c3d-roof', -9, 22.6, zc, 19.6, 1.2, len + 4, 0, 0, slope);
+  flat.obox('--c3d-roof', 9, 22.6, zc, 19.6, 1.2, len + 4, 0, 0, -slope);
+  flat.box('--c3d-roof-dark', 0, 25.6, zc, 2.8, 0.8, len + 4.4);
+  for (let i = 0; i < 5; i++) {
+    const width = 36 * (1 - (i + 0.5) / 5);
+    for (const sign of [-1, 1]) flat.box(SAND, 0, h + 1.6 + 0.96 * (i + 0.5), sign < 0 ? z0 + 1 : z1 - 1, width, 0.96, 2);
+  }
+  for (let z = z0 + 3; z <= z1 - 3; z += 4.4) flat.box('--c3d-wood', 0, 19, z, 35, 1.2, 1.2);
+
+  return ROWS;
+}
+
+/** Studente "statista" fuso nel pubblico: seduto, semplice, con colori propri. */
+function seatedStudent(bag, x, y, z, palette, ry = 0) {
+  const [torso, legs] = palette;
+  bag.add(new THREE.BoxGeometry(0.8, 0.75, 0.55), legs, x, y + 0.38, z + 0.14);
+  bag.add(new THREE.BoxGeometry(0.86, 0.85, 0.6), torso, x, y + 1.18, z - 0.06, 1, 1, 1, 0, ry, 0);
+  bag.add(new THREE.CylinderGeometry(0.34, 0.34, 0.52, 10), '--c3d-minifig-yellow', x, y + 1.86, z - 0.06);
+  bag.add(new THREE.BoxGeometry(0.72, 0.28, 0.3), torso, x, y + 2.2, z - 0.1);
+}
+
+const PALETTES = [
+  ['--navy-700', '--navy-800'], ['--teal-700', '--navy-800'], ['--red-500', '--navy-700'],
+  ['--green-500', '--navy-800'], ['--gold-500', '--navy-700'], ['--blue-500', '--navy-900'],
+  ['--orange-500', '--c3d-sand-dark'], ['--pink-200', '--navy-800'],
+];
+
+/* ───────────────────────── Costruzione ───────────────────────── */
+
+export function buildRoom4(kit, flat, group, data = ROOMS[3]) {
+  const ROWS = buildAula(kit, flat, group);
+
+  const BANNER = { w: 16, h: 4.2, radius: 0.5, px: 104, outline: 0 };
+  const bf = panel({ ...BANNER, draw: drawBanner('front') });
+  bf.position.set(0, 12.5, HALL4.z0 + 7);
+  bf.rotation.y = Math.PI;
+  const bb = panel({ ...BANNER, draw: drawBanner('back') });
+  bb.position.set(0, 12.5, HALL4.z0 + 7.6);
+  group.add(bf, bb);
+
+  // ── lavagna dell'attention (muro ovest) ──
+  const rankBoard = panel({ w: 8.2, h: 6.4, px: 112, outline: 0, frame: '--c3d-wood-dark', draw: drawRankingBoard() });
+  rankBoard.position.set(-15.4, 7.6, -4);
+  rankBoard.rotation.y = HALF_PI;
+  group.add(rankBoard);
+
+  // ── lavagna del professore (parete nord) ──
+  const profBoard = makeProfBoard();
+  profBoard.position.set(0, 9.4, HALL4.z1 + 0.6);
+  profBoard.rotation.y = PI;                 // il testo guarda gli studenti, non il muro
+  group.add(profBoard);
+
+  // ── terminale FRASE e pannello RISULTATO ──
+  const phrasePanel = panel({
+    w: 4.6, h: 3.2, radius: 0.3, px: 96, outline: 0, frame: '--navy-800',
+    draw: (ctx, w, h) => {
+      ctx.fillStyle = T('--navy-800');
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = T('--gold-100');
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = `800 ${h * 0.14}px Poppins`;
+      ctx.fillText('TERMINALE', w / 2, h * 0.16);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = `600 ${h * 0.1}px "Open Sans"`;
+      ctx.fillText('4 frasi in attesa', w / 2, h * 0.38);
+      ctx.fillText('premi E per scegliere', w / 2, h * 0.52);
+      ctx.fillStyle = T('--cyan-400');
+      ctx.font = `800 ${h * 0.16}px Poppins`;
+      ctx.fillText('▶', w / 2, h * 0.78);
+      ctx.textAlign = 'left';
+    },
+  });
+  phrasePanel.position.set(9.5, 4.6, -36);
+  phrasePanel.rotation.y = -HALF_PI;
+  group.add(phrasePanel);
+
+  let resultText = null;
+  const resultPanel = panel({
+    w: 6.4, h: 2.6, radius: 0.3, px: 112, outline: 0, frame: '--gold-400',
+    draw: (ctx, w, h) => {
+      ctx.fillStyle = T('--gold-400');
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = T('--navy-900');
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = `800 ${h * 0.14}px Poppins`;
+      ctx.fillText('RISULTATO', w / 2, h * 0.18);
+      if (resultText) {
+        const [head, tail] = [resultText.slice(0, 42), resultText.slice(42)];
+        ctx.font = `700 ${h * 0.15}px "Open Sans"`;
+        ctx.fillText(head, w / 2, h * 0.52);
+        if (tail) ctx.fillText(tail, w / 2, h * 0.74);
+        ctx.font = `400 ${h * 0.09}px "Open Sans"`;
+        ctx.fillText('la parola più probabile secondo il modello', w / 2, h * 0.94);
+      } else {
+        ctx.font = `700 ${h * 0.12}px "Open Sans"`;
+        ctx.fillText('scegli una frase al terminale', w / 2, h * 0.52);
+        ctx.font = `400 ${h * 0.1}px "Open Sans"`;
+        ctx.fillText('il modello completerà la parola mancante', w / 2, h * 0.78);
+      }
+      ctx.textAlign = 'left';
+    },
+  });
+  resultPanel.userData.setResult = (text) => {
+    resultText = text;
+    resultPanel.userData.redraw();
+  };
+  resultPanel.position.set(9.5, 5, 22);
+  resultPanel.rotation.y = -HALF_PI;
+  group.add(resultPanel);
+
+  // ── pubblico: studenti seduti fusi in una mesh (tranne i convocati) ──
+  const crowd = new PartBag();
+  const calledSet = new Set(CALLED_SEATS.map((s) => `${s.x},${s.z}`));
+  const frontRow = ROWS[0];
+  for (let r = 0; r < ROWS.length; r++) {
+    const row = ROWS[r];
+    const y = row.y + 0.7;
+    for (let c = 0; c < 11; c++) {
+      const x = -7.2 + c * 1.44 + (r % 2) * 0.4;
+      if (Math.abs(x) < 1.6) continue;                       // corridoio centrale
+      const z = row.z;
+      if (r < 2 && calledSet.has(`${Math.round(x * 10) / 10},${z}`)) continue;
+      const palette = PALETTES[(r * 7 + c * 3) % PALETTES.length];
+      seatedStudent(crowd, x, y, z, palette);
+    }
+  }
+  const crowdMesh = crowd.build({ outlineToken: WARM, castShadow: false, receiveShadow: false });
+  group.add(crowdMesh);
+
+  // ── gli 8 convocati: minifigure vere, sedute ai loro posti ──
+  const called = CALLED.map((spec, i) => {
+    const seat = CALLED_SEATS[i];
+    const row = ROWS.find((r) => Math.abs(r.z - seat.z) < 2) || frontRow;
+    const fig = createMinifig({
+      torso: spec.torso, legs: '--navy-800', print: 'tee', extras: { emblem: 'chevrons' },
+      face: 'happy', hair: spec.hair, hairColor: spec.hairColor, scale: 0.9,
+    });
+    const seatPos = new THREE.Vector3(seat.x, row.y + 0.35, seat.z);
+    const spotPos = new THREE.Vector3((i - 3.5) * 1.5, 0, 13.4);   // fila davanti alla cattedra
+    fig.group.position.copy(seatPos);
+    fig.group.rotation.y = PI;                                     // guardano la lavagna
+    group.add(fig.group);
+    const tag = makeLabel(`${spec.name} · esp ${spec.rank}`, '--gold-300', 2.1);
+    tag.position.set(0, 6.4, 0);
+    tag.visible = false;
+    fig.group.add(tag);
+    return { spec, fig, seatPos, spotPos, tag };
+  });
+
+  // ── lo static expert: tondo, in prima fila, sempre convocato ──
+  const staticExpert = createMinifig({
+    torso: '--gold-500', legs: '--navy-700', print: 'overalls', extras: { overall: '--gold-300' },
+    face: 'happy', hair: 'cap', hairColor: '--red-500', scale: 1.12,
+  });
+  const seSeat = new THREE.Vector3(0.2, frontRow.y + 0.35, frontRow.z + 0.2);
+  const seSpot = new THREE.Vector3(-3.4, 0, 13.4);
+  staticExpert.group.position.copy(seSeat);
+  staticExpert.group.rotation.y = PI;
+  group.add(staticExpert.group);
+  const seTag = makeLabel('Costante · static expert', '--gold-300', 2.6);
+  seTag.position.set(0, 7, 0);
+  seTag.visible = false;
+  staticExpert.group.add(seTag);
+
+  // ── NPC delle stazioni ──
+  const npcSpecs = [
+    { id: 'FRASE', pos: new THREE.Vector3(7.6, 0, -34), yaw: -HALF_PI + 0.3 },
+    { id: 'USCIERE', pos: new THREE.Vector3(2.2, 0, -19.4), yaw: HALF_PI + 0.4 },
+    { id: 'ATTENTION', pos: new THREE.Vector3(-12.2, 0, -3), yaw: HALF_PI - 0.2 },
+    { id: 'PROFESSIONE', pos: new THREE.Vector3(3.6, 0, 15), yaw: PI + 0.2 },
+    { id: 'RISULTATO', pos: new THREE.Vector3(7.6, 0, 20.4), yaw: -HALF_PI + 0.3 },
+  ];
+  const stations = data.stations.map((st, i) => {
+    const spec = npcSpecs.find((n) => n.id === st.id);
+    const npc = createMinifig(st.npc);
+    npc.group.position.copy(spec?.pos ?? new THREE.Vector3(0, 0, 0));
+    npc.group.rotation.y = spec?.yaw ?? 0;
+    group.add(npc.group);
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(2, 2.5, 40).rotateX(-HALF_PI),
+      new THREE.MeshBasicMaterial({ color: col('--cyan-400'), transparent: true, opacity: 0.85, toneMapped: false, depthWrite: false }),
+    );
+    ring.position.set(npc.group.position.x, 0.09, npc.group.position.z);
+    ring.visible = false;
+    group.add(ring);
+    return {
+      index: i, data: st, ring, npc,
+      npcPos: npc.group.position.clone(), npcYaw: spec?.yaw ?? 0, talking: false,
+      position: npc.group.position.clone(),
+      anchor: new THREE.Vector3(npc.group.position.x, 6.4, npc.group.position.z),
+    };
+  });
+
+  // ── guida all'ingresso ──
+  const guidePos = new THREE.Vector3(-4.5, 0, -34.5);
+  const guideYaw = Math.atan2(SPAWN4.x - guidePos.x, SPAWN4.z - guidePos.z);
+  const guide = createMinifig(data.guide);
+  guide.group.position.copy(guidePos);
+  guide.group.rotation.y = guideYaw;
+  group.add(guide.group);
+
+  // ── etichette di narrazione della dimostrazione ──
+  const note = (text, color, w) => {
+    const l = makeLabel(text, color, w);
+    l.visible = false;
+    group.add(l);
+    return l;
+  };
+  const notes = {
+    usciere: note('Lo consegno io al robottino attention!', '--gold-300', 3),
+    attention: note('Calcolo Q·K·V… ecco la classifica dei 256!', '--cyan-400', 3.4),
+    prof: note('Costante ci sei sempre. E i primi 8 della lista… avanti!', '--gold-100', 3.8),
+    done: note('Frase completata!', '--mint-200', 2.2),
+  };
+  notes.usciere.position.set(2.4, 8.4, -19.4);
+  notes.attention.position.set(-11, 8.6, -3);
+  notes.prof.position.set(3.8, 8.6, 15);
+  notes.done.position.set(9.5, 8.6, 22);
+
+  // ── token viaggiatore ──
+  const tokenMesh = new THREE.Mesh(
+    new THREE.BoxGeometry(0.7, 0.7, 0.7),
+    new THREE.MeshBasicMaterial({ color: col('--cyan-400'), toneMapped: false }),
+  );
+  tokenMesh.visible = false;
+  group.add(tokenMesh);
+
+  /* ── macchina a stati della dimostrazione ──
+     fasi: 0 riposo · 1 viaggio · 2 usciere · 3 viaggio2 · 4 attention · 5 viaggio3 ·
+           6 prof+static · 7 chiamata studenti · 8 risultato · 9 riposo finale */
+  const demo = {
+    active: false, phase: 0, t: 0, phraseIdx: 0,
+    path: [
+      new THREE.Vector3(0, 1.4, -39),
+      new THREE.Vector3(0.6, 1.6, -21.5),
+      new THREE.Vector3(-10.6, 1.6, -3.4),
+      new THREE.Vector3(-2.6, 1.5, 13.8),
+    ],
+    seg: 0,
+  };
+  const walk = (mf, from, to, k) => {
+    mf.group.position.lerpVectors(from, to, k);
+    mf.group.position.y = from.y + Math.sin(k * PI) * 0.18 * (from.y === 0 ? 1 : 0.2);
+    const dir = Math.atan2(to.x - from.x, to.z - from.z);
+    mf.group.rotation.y = dir;
+    mf.animate(1 / 60, k * 10, { move: 0.7 });
+  };
+
+  function startDemo(idx) {
+    demo.active = true;
+    demo.phase = 1;
+    demo.t = 0;
+    demo.seg = 0;
+    demo.phraseIdx = idx;
+    profBoard.userData.setCalled([]);
+    for (const c of called) {
+      c.fig.group.position.copy(c.seatPos);
+      c.fig.group.rotation.y = PI;
+      c.tag.visible = false;
+    }
+    staticExpert.group.position.copy(seSeat);
+    staticExpert.group.rotation.y = PI;
+    seTag.visible = false;
+    tokenMesh.visible = true;
+    tokenMesh.position.copy(demo.path[0]);
+    for (const n of Object.values(notes)) n.visible = false;
+  }
+
+  const PHASE_TIME = [0, 2.4, 1.6, 2.6, 2, 2.6, 1.8, 4.6, 2.2, 5];
+
+  function tickDemo(dt, t) {
+    if (!demo.active) return;
+    demo.t += dt;
+    while (demo.t > PHASE_TIME[demo.phase]) {
+      demo.t -= PHASE_TIME[demo.phase];
+      demo.phase++;
+      if (demo.phase === 2) notes.usciere.visible = true;
+      if (demo.phase === 3) { notes.usciere.visible = false; demo.seg = 1; }
+      if (demo.phase === 4) notes.attention.visible = true;
+      if (demo.phase === 5) { notes.attention.visible = false; demo.seg = 2; }
+      if (demo.phase === 6) {
+        notes.prof.visible = true;
+        profBoard.userData.setCalled([]);
+      }
+      if (demo.phase === 7) {
+        notes.prof.visible = false;
+        seTag.visible = true;
+        profBoard.userData.setCalled(CALLED);
+      }
+      if (demo.phase === 8) {
+        for (const c of called) c.tag.visible = true;
+        seTag.visible = true;
+        const p = data.phrases[demo.phraseIdx];
+        notes.done.visible = true;
+        // ridisegna il pannello risultato con la frase completata
+        resultPanel.userData.setResult(`${p.text.replace('___', p.completion)}`);
+      }
+      if (demo.phase >= 9) {
+        demo.active = false;
+        demo.phase = 0;
+        demo.t = 0;                    // evita che il avanzamento di fase riparta da sé
+        tokenMesh.visible = false;
+        afterDemo = t;
+      }
+    }
+
+    // token in viaggio nelle fasi 1, 3, 5
+    if (demo.phase === 1 || demo.phase === 3 || demo.phase === 5) {
+      const a = demo.path[demo.seg];
+      const b = demo.path[demo.seg + 1];
+      const k = Math.min(1, demo.t / PHASE_TIME[demo.phase]);
+      const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      tokenMesh.position.lerpVectors(a, b, e);
+      tokenMesh.rotation.y += dt * 5;
+      tokenMesh.position.y += Math.sin(t * 6) * 0.08;
+    }
+    // usciere e attention e professore "parlano" con le braccia
+    const talking = demo.phase === 2 || demo.phase === 4 || demo.phase === 6 || demo.phase === 7;
+
+    // static expert: alla cattedra dalla fase 7
+    if (demo.phase >= 7) {
+      const k = demo.phase === 7 ? Math.min(1, demo.t / 1.4) : 1;
+      walk(staticExpert, seSeat, seSpot, k);
+      staticExpert.animate(dt, t, { move: 0, talking: talking });
+    } else {
+      staticExpert.animate(dt, t, { move: 0 });
+    }
+
+    // gli 8 convocati: partenza scaglionata nella fase 7
+    if (demo.phase >= 7) {
+      called.forEach((c, i) => {
+        const start = i * 0.4;
+        const local = demo.phase === 7 ? demo.t - start : 99;
+        const k = Math.max(0, Math.min(1, local / 1.5));
+        if (k > 0) {
+          walk(c.fig, c.seatPos, c.spotPos, k);
+          if (k >= 1) c.tag.visible = true;
+        }
+        c.fig.animate(dt, t, { move: 0, talking: talking });
+      });
+    } else {
+      for (const c of called) c.fig.animate(dt, t, { move: 0 });
+    }
+    if (demo.phase === 9 && demo.t > 4) {
+      for (const c of called) c.tag.visible = false;
+      seTag.visible = false;
+      notes.done.visible = false;
+    }
+  }
+
+  let afterDemo = -1;
+
+  return {
+    group,
+    data,
+    stations,
+    tokens: [],
+    guide: { fig: guide, name: 'La Professoressa', position: guidePos, yaw: guideYaw, talking: false, lines: data.intro },
+    spawn: SPAWN4.clone(),
+    spawnHeading: 0,
+    exit: { position: new THREE.Vector3(0, 0, HALL4.z1 - 2.4), radius: 6, label: 'Fine del percorso' },
+    bounds: { minX: -15.2, maxX: 15.2, minZ: HALL4.z0 + 0.8, maxZ: HALL4.z1 - 0.8 },
+    cameraBounds: { minX: -15, maxX: 15, minY: 2, maxY: 16, minZ: HALL4.z0 + 1, maxZ: HALL4.z1 - 1 },
+    colliders: [
+      ...stations.map((s) => ({ minX: s.position.x - 1, maxX: s.position.x + 1, minZ: s.position.z - 1, maxZ: s.position.z + 1 })),
+      { minX: guidePos.x - 0.8, maxX: guidePos.x + 0.8, minZ: guidePos.z - 0.8, maxZ: guidePos.z + 0.8 },
+      { minX: -5, maxX: 5, minZ: 15.3, maxZ: 17.6 },                     // cattedra
+      { minX: -11.6, maxX: -9, minZ: -5.6, maxZ: -2.4 },                 // lavagna attention
+      // gradoni dell'anfiteatro (corridoio centrale libero)
+      ...ROWS.slice(0, 3).map((row) => (
+        { minX: -11.2, maxX: -1.4, minZ: row.z - 1.3, maxZ: row.z + 1.3 }
+      )),
+      ...ROWS.slice(0, 3).map((row) => (
+        { minX: 1.4, maxX: 11.2, minZ: row.z - 1.3, maxZ: row.z + 1.3 }
+      )),
+      { minX: -11.2, maxX: 11.2, minZ: ROWS[3].z - 1.3, maxZ: ROWS[3].z + 1.3 },
+    ],
+    startDemo,
+    get demoActive() {
+      return demo.active;
+    },
+    /** Durante la demo la camera non segue il giocatore: segue il token e poi
+        incornicia la lavagna, così la lezione si vede sempre bene. */
+    updateCinematic(dt, t, camera) {
+      if (demo.phase >= 7) {
+        camera.position.lerp(_camA, 1 - Math.exp(-dt * 2.2));
+        camera.lookAt(_camLookA);
+        return;
+      }
+      if (tokenMesh.visible) {
+        _camB.copy(tokenMesh.position);
+        _camB.x += 8.5;                     // vista laterale alta, dall'interno dell'aula
+        _camB.y = tokenMesh.position.y + 8.5;
+        _camB.z = Math.max(tokenMesh.position.z + 5, -10.5);
+        camera.position.lerp(_camB, 1 - Math.exp(-dt * 2.6));
+        camera.lookAt(tokenMesh.position.x, tokenMesh.position.y, tokenMesh.position.z);
+        return;
+      }
+      camera.position.lerp(_camA, 1 - Math.exp(-dt * 2));
+      camera.lookAt(_camLookA);
+    },
+
+    update(dt, t, playerPos, camera) {
+      if (demo.active && camera) this.updateCinematic(dt, t, camera);
+      tickDemo(dt, t);
+      void afterDemo;
+      for (const s of stations) {
+        if (s.ring.visible) {
+          const k = 1 + Math.sin(t * 4.2) * 0.06;
+          s.ring.scale.set(k, 1, k);
+          s.ring.material.opacity = 0.65 + Math.sin(t * 4.2) * 0.2;
+        }
+        faceNearby(s.npc, s.npcPos, s.npcYaw, playerPos, dt);
+        s.npc.animate(dt, t, { talking: s.talking });
+      }
+      faceNearby(guide, guidePos, guideYaw, playerPos, dt);
+      guide.animate(dt, t, { talking: guide.talking });
+    },
+  };
+}
+
+const _camA = new THREE.Vector3(-10, 13.5, 6);        // cravale: lavagna, cattedra e studenti
+const _camLookA = new THREE.Vector3(0, 3.5, 15);
+const _camB = new THREE.Vector3();
+
+function faceNearby(fig, origin, restYaw, playerPos, dt, range = 9) {
+  const dx = playerPos.x - origin.x;
+  const dz = playerPos.z - origin.z;
+  const target = dx * dx + dz * dz < range * range ? Math.atan2(dx, dz) : restYaw;
+  fig.group.rotation.y += shortAngle(target - fig.group.rotation.y) * Math.min(1, dt * 4.5);
+}
+
+function shortAngle(a) {
+  return Math.atan2(Math.sin(a), Math.cos(a));
+}

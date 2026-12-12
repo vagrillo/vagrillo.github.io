@@ -1,0 +1,118 @@
+/* Pagina di riferimento di stile: un documento scorrevole costruito con gli stessi pezzi del gioco. */
+
+.ref {
+  display: grid;
+  grid-template-columns: minmax(0, 1180px);
+  justify-content: center;
+  gap: 34px;
+  padding: 0 24px;
+}
+
+.ref-hero {
+  grid-column: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(260px, 0.75fr);
+  gap: 40px;
+  align-items: center;
+  padding: 44px 0 10px;
+}
+.ref-hero .sticker { font-size: clamp(44px, 7vw, 92px); margin: .1em 0 .25em; }
+.ref-lead { max-width: 62ch; font-size: 17px; line-height: 1.55; color: var(--ink-2); }
+.ref-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.ref-nav .bar-cyan { font-size: 15px; }
+.ref-nav .pill { font-size: 15px; font-weight: 600; text-decoration: none; }
+.ref-source { margin: 0; justify-self: center; max-width: 340px; background: var(--white); border-radius: 22px; padding: 14px; box-shadow: 0 6px 0 rgba(13, 30, 49, .1), 0 24px 50px rgba(13, 30, 49, .18); }
+.ref-source img { width: 100%; height: auto; border-radius: 12px; }
+.ref-source figcaption { margin-top: 8px; text-align: center; font-size: 13px; color: var(--ink-2); }
+.ref-source code, .ref-p code, .ref-list code, .ref-tree code { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; font-size: .92em; }
+
+.ref-main { grid-column: 1; display: grid; gap: 40px; }
+.ref-sec { display: grid; gap: 16px; }
+.ref-sec > h2 {
+  margin: 0;
+  font: 800 clamp(22px, 3vw, 32px)/1.15 var(--font-display);
+  color: var(--ink);
+  padding-left: 16px;
+  border-left: 6px solid var(--cyan-400);
+}
+.ref-p { margin: 0; max-width: 90ch; font-size: 16px; line-height: 1.55; color: var(--ink-2); }
+.ref-grid-2, .ref-grid-3 { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ref-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ref .card { width: auto; border-radius: 20px; }
+.ref .card h3 { margin: 0 0 .5em; font: 700 19px/1.2 var(--font-display); color: var(--ink); }
+.ref .card p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+.ref .card h3 + .ref-row, .ref .card .ref-row + h3 { margin-top: 14px; }
+.ref .card-navy { background: var(--navy-800); color: var(--on-navy); }
+.ref .card-navy h3 { color: var(--white); }
+.ref .card-navy pre { margin: 12px 0 0; padding: 14px 16px; border-radius: 14px; background: var(--navy-950); color: var(--on-navy-2); font-size: 13px; line-height: 1.5; overflow: auto; }
+.ref-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; }
+.ref .card .bar-cyan { font-size: 14px; }
+.ref .static { position: static; animation: none; transform: none; }
+.ref .hud-help.static { position: static; }
+.ref .tag.static { position: static; max-width: none; }
+.ref .chip-room, .ref .chip-progress { font-size: 13px; }
+
+.ref-list { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+.ref-list b { color: var(--ink); }
+.card-navy .ref-list, .card-navy .ref-list b { color: var(--on-navy); }
+.ref-open { padding-left: 1.4em; font-size: 16px; }
+.ref-open li::marker { font: 800 1em var(--font-display); color: var(--cyan-700); }
+
+/* palette */
+#palette { display: grid; gap: 18px; }
+#palette h3 { margin: 0; font: 700 17px/1.2 var(--font-display); color: var(--ink); }
+#palette h3 small { margin-left: 10px; font: 400 14px var(--font-body); color: var(--ink-2); }
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.swatch { margin: 0; background: var(--white); border-radius: 14px; overflow: hidden; box-shadow: 0 3px 0 rgba(13, 30, 49, .08); }
+.swatch i { display: block; height: 58px; border-bottom: 3px solid var(--navy-900); }
+.swatch figcaption { display: grid; gap: 1px; padding: 8px 12px 10px; }
+.swatch b { font: 700 13px/1.2 var(--font-display); color: var(--ink); }
+.swatch span { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--cyan-700); }
+.swatch small { min-height: 2.4em; font-size: 12px; line-height: 1.2; color: var(--ink-2); }
+
+/* tipografia */
+.ref-type { display: grid; background: var(--white); border-radius: 20px; overflow: hidden; box-shadow: 0 4px 0 rgba(13, 30, 49, .08); }
+.type-row { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 20px; align-items: center; padding: 16px 22px; border-top: 2px solid #E3EDF2; }
+.type-row:first-child { border-top: 0; }
+.type-role { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.t-display { font: 800 40px/1.1 var(--font-display); color: var(--navy-800); }
+.t-h2 { font: 700 28px/1.15 var(--font-display); color: var(--navy-800); }
+.t-num { font: 800 34px/1.1 var(--font-display); color: var(--gold-600); letter-spacing: .02em; }
+.t-chip { font: 700 16px/1.2 var(--font-display); letter-spacing: .1em; color: var(--cyan-700); }
+.t-body { font-size: 17px; line-height: 1.5; color: var(--ink); }
+.t-strong { font: 700 14px/1.3 var(--font-body); letter-spacing: .06em; color: var(--on-cyan); background: var(--cyan-400); padding: 10px 16px; border-radius: 12px; justify-self: start; }
+.sticker-demo { font-size: clamp(30px, 5vw, 58px); margin: 0; }
+
+/* slide */
+.ref-slide { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.ref-slide > div { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 14px; background: var(--paper); box-shadow: 0 4px 0 rgba(13, 30, 49, .1); }
+.ref-slide .slide { position: absolute; top: 0; left: 0; }
+.ref-notes { margin: 0; }
+.ref-notes p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+.ref-notes b { color: var(--ink); }
+
+/* loghi */
+.ref-logos { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+.ref-logo { margin: 0; display: grid; align-content: center; justify-items: center; gap: 10px; min-height: 120px; background: var(--white); border-radius: 16px; padding: 16px; box-shadow: 0 3px 0 rgba(13, 30, 49, .08); }
+.ref-logo img { max-width: 100%; max-height: 64px; width: auto; height: auto; }
+.ref-logo figcaption { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--ink-2); }
+
+/* mondo 3D */
+.ref-shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.ref-shots figure { margin: 0; background: var(--white); border-radius: 18px; padding: 10px 10px 12px; box-shadow: 0 4px 0 rgba(13, 30, 49, .1); }
+.ref-shots img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; background: var(--paper); }
+.ref-shots figcaption { margin-top: 10px; padding: 0 6px; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+.ref-shots b { color: var(--ink); font-family: var(--font-display); }
+
+/* struttura */
+/* ui.css fissa altezza e overflow della pagina (è un gioco): qui serve un documento scorrevole */
+html.ref, html.ref body { height: auto; overflow: auto; }
+
+.ref-tree { margin: 0; padding: 20px 24px; border-radius: 20px; background: var(--navy-800); color: var(--on-navy-2); font-size: 13.5px; line-height: 1.6; overflow: auto; box-shadow: 0 5px 0 var(--navy-950); }
+.ref-footer { border-radius: 20px 20px 0 0; margin-top: 10px; }
+
+@media (max-width: 900px) {
+  .ref-hero, .ref-grid-2, .ref-grid-3, .ref-slide, .ref-shots { grid-template-columns: 1fr; }
+  .ref-source { justify-self: start; }
+  .type-row { grid-template-columns: 1fr; gap: 6px; }
+}

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Anteprima slide · MoESlides</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="src/styles/fonts.css">
+  <link rel="stylesheet" href="src/styles/tokens.css">
+  <link rel="stylesheet" href="src/styles/ui.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/three.module.js" } }
+  </script>
+  <style>
+    /* Tutte le slide in fila, a grandezza naturale: serve per rileggerle e per gli screenshot. */
+    html, body { height: auto; overflow: auto; }
+    body { display: grid; justify-content: center; gap: 18px; padding: 18px; }
+    body > h1 { margin: 0; font: 800 28px/1.2 var(--font-display); color: var(--ink); }
+    .slot { width: 1280px; height: 720px; }
+    .slide { transform: none; }
+  </style>
+</head>
+<body>
+  <h1>Anteprima delle slide</h1>
+  <script type="module">
+    import { buildSlide } from './src/game/slides.js';
+    import { ROOMS } from './src/content/chapters.js';
+
+    await document.fonts.ready;
+    for (const room of ROOMS) {
+      const pages = [];
+      room.stations?.forEach((station, stationIndex) => station.slides.forEach((slide) => pages.push({ slide, station, stationIndex })));
+      pages.forEach((page, index) => {
+        const slot = document.createElement('div');
+        slot.className = 'slot';
+        slot.dataset.slide = `${index}`;
+        const slideEl = buildSlide(page, room.number, index + 1, pages.length);
+        if (slideEl.classList.contains('dense')) slot.dataset.dense = '';
+        slot.append(slideEl);
+        document.body.append(slot);
+      });
+    }
+    window.__slidesReady = true;
+  </script>
+</body>
+</html>

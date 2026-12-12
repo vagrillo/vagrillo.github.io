@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Truccare il motore in un modello Mixture of Experts · MoESlides</title>
+  <meta name="description" content="Un gioco 3D in stile mattoncini per capire come funziona un modello Mixture of Experts. Sala 1: la storia, dal paper di Hinton del 1991 a Qwen4.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="src/styles/fonts.css">
+  <link rel="stylesheet" href="src/styles/tokens.css">
+  <link rel="stylesheet" href="src/styles/ui.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/three.module.js" } }
+  </script>
+</head>
+<body>
+  <canvas id="scene" aria-label="Sala 3D: usa W A S D per camminare"></canvas>
+
+  <div id="ui">
+    <!-- ───────────── Schermata titolo: composizione della locandina ───────────── -->
+    <section id="title" class="screen" aria-label="Titolo">
+      <div class="title-card">
+        <div class="pill pill-logos">
+          <img src="assets/logos/gdg-nebrodi.png" alt="GDG Nebrodi · Google Developer Groups">
+          <span class="pill-sep"></span>
+          <img src="assets/logos/iis-verona-trento.png" alt="IIS Verona Trento · Dipartimento di Informatica">
+        </div>
+
+        <h1 class="sticker">Truccare il motore<br>in un modello<br>Mixture of Experts</h1>
+
+        <p class="pill pill-room"><b>Sala 1</b><span>La storia dei Mixture of Experts</span></p>
+
+        <div class="bar bar-navy">
+          <span class="bar-item">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M7 13.5h2.5M11 13.5h2.5M15 13.5h2.5M7 17h2.5M11 17h2.5"/></svg>
+            <span><b>18 Dicembre 2026</b><small>ore 17:35</small></span>
+          </span>
+          <span class="bar-sep"></span>
+          <span class="bar-item">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.2S6 15.6 6 10.8a6 6 0 0 1 12 0c0 4.8-6 10.4-6 10.4z"/><circle cx="12" cy="10.8" r="2.2"/></svg>
+            <span><b>Aula Magna “G. Smiroldo” · IIS Verona Trento</b><small>Via Ugo Bassi 73, Messina</small></span>
+          </span>
+        </div>
+
+        <button id="btn-start" class="bar bar-cyan" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.9v14.2a1 1 0 0 0 1.5.87l11.6-7.1a1 1 0 0 0 0-1.74L9 4.03a1 1 0 0 0-1.5.87z"/></svg>
+          Entra nella Sala 1
+        </button>
+
+        <div class="title-row">
+          <span class="pill pill-author">Vincenzo Agrillo</span>
+          <button id="btn-tour" class="pill pill-tour" type="button">🎬 Tour completo</button>
+          <label class="pill pill-control">Qualità
+            <select id="quality" aria-label="Qualità grafica">
+              <option value="auto">Automatica</option>
+              <option value="high">Alta</option>
+              <option value="medium">Media</option>
+              <option value="low">Bassa</option>
+            </select>
+          </label>
+          <a class="pill pill-control" href="style-reference.html">Riferimento di stile</a>
+        </div>
+      </div>
+
+      <footer class="strip">
+        <div class="logos">
+          <img src="assets/logos/gdg.png" alt="Google Developer Groups">
+          <img src="assets/logos/gdg-nebrodi-h.png" alt="GDG Nebrodi">
+          <img src="assets/logos/iis-verona-trento-h.png" alt="IIS Verona Trento · Dipartimento di Informatica">
+          <img src="assets/logos/devfest-mediterranean.png" alt="DevFest Mediterranean">
+          <img src="assets/logos/wtm-italia.png" alt="Women Techmakers Italia">
+          <img src="assets/logos/flutter-messina.png" alt="Flutter Messina">
+        </div>
+        <p>Organizzato da GDG Nebrodi, IIS Verona Trento e Dipartimento di Informatica.</p>
+      </footer>
+    </section>
+
+    <!-- ───────────── HUD ───────────── -->
+    <section id="hud" class="layer" hidden aria-label="Interfaccia di gioco">
+      <header class="hud-top">
+        <div class="chip-room"><b>Sala 1</b><span>La storia dei Mixture of Experts</span></div>
+        <div class="chip-progress"><span id="progress-label">0 / 7 tappe</span><span class="dots" id="progress-dots"></span></div>
+      </header>
+
+      <div id="tag" class="tag" hidden><b id="tag-name"></b><span id="tag-line"></span></div>
+
+      <button id="prompt" class="prompt" type="button" hidden><kbd>E</kbd><span id="prompt-text"></span></button>
+
+      <p class="hud-help"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> cammina <i>·</i> trascina per ruotare <i>·</i> <kbd>E</kbd> interagisci <i>·</i> <kbd>Esc</kbd> pausa</p>
+
+      <p id="quality-note" class="note" hidden></p>
+
+      <div id="joystick" class="joystick" aria-hidden="true"><div class="stick"></div></div>
+    </section>
+
+    <!-- ───────────── Dialogo con la guida ───────────── -->
+    <section id="dialogue" class="layer" hidden>
+      <div class="dialogue">
+        <span class="dlg-who" id="dlg-who">La Guida</span>
+        <button id="dlg-skip" class="dlg-skip" type="button" title="Salta il dialogo (Esc)">Salta ⏭</button>
+        <p class="dlg-text" id="dlg-text"></p>
+        <span class="dlg-next" id="dlg-next"><kbd>E</kbd> continua</span>
+      </div>
+    </section>
+
+    <!-- ───────────── Slide ───────────── -->
+    <section id="deck" class="layer" hidden aria-label="Slide">
+      <div class="deck-stage"></div>
+      <div class="deck-nav">
+        <span class="deck-hint">Clic sulla slide o <kbd>→</kbd> per avanzare <i>·</i> <kbd>←</kbd> indietro <i>·</i> <kbd>Esc</kbd> torna alla sala</span>
+        <span class="deck-page"></span>
+        <button class="deck-close" type="button" title="Torna alla sala (Esc)">✕</button>
+        <button class="deck-prev" type="button" title="Slide precedente (←)">‹</button>
+        <button class="deck-next" type="button" title="Slide successiva (→)">›</button>
+      </div>
+    </section>
+
+    <!-- ───────────── Scelta frase (Sala 4) ───────────── -->
+    <section id="phrase" class="screen screen-dim" hidden aria-label="Scegli la frase da completare">
+      <div class="card card-wide phrase-card">
+        <p class="eyebrow">Terminale del token</p>
+        <h2 class="card-title">Scegli la frase da completare</h2>
+        <p class="card-lead">Il token partirà subito: guardalo viaggiare per l'aula, dall'usciere alla lavagna del professore.</p>
+        <div class="phrase-list"></div>
+        <div class="card-actions">
+          <button id="btn-phrase-close" class="btn-ghost" type="button">Annulla (Esc)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────── Tour cinematografico ───────────── -->
+    <section id="tour" class="layer" hidden aria-label="Tour cinematografico">
+      <div class="tour-caption"><span id="tour-caption-text"></span></div>
+      <div class="tour-bar">
+        <button class="tour-prev" type="button" title="Capitolo precedente">⏮</button>
+        <button class="tour-play" type="button" title="Pausa / riprendi">⏸</button>
+        <button class="tour-next" type="button" title="Capitolo successivo">⏭</button>
+        <div class="tour-track" id="tour-track"><i id="tour-fill"></i></div>
+        <span class="tour-time" id="tour-time">0:00</span>
+        <span class="tour-chapter" id="tour-chapter"></span>
+        <button class="tour-close" type="button" title="Esci dal tour (Esc)">✕</button>
+      </div>
+    </section>
+
+    <!-- ───────────── Pausa ───────────── -->
+    <section id="pause" class="screen screen-dim" hidden aria-label="Pausa">
+      <div class="card">
+        <h2 class="card-title">Pausa</h2>
+        <dl class="keys">
+          <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Cammina (anche con le frecce)</dd>
+          <dt><kbd>Shift</kbd></dt><dd>Corri</dd>
+          <dt>Trascina</dt><dd>Ruota la camera; la rotella avvicina e allontana</dd>
+          <dt><kbd>E</kbd></dt><dd>Apri la scheda di una stazione, parla con la Guida</dd>
+          <dt><kbd>Invio</kbd></dt><dd>Nel dialogo: salta tutto e torna in gioco</dd>
+          <dt><kbd>←</kbd><kbd>→</kbd></dt><dd>Nelle slide: pagina precedente e successiva</dd>
+        </dl>
+        <div class="card-actions">
+          <button id="btn-resume" class="bar bar-cyan" type="button">Riprendi</button>
+          <button id="btn-restart" class="btn-ghost" type="button">Ricomincia la sala</button>
+          <button id="btn-to-title" class="btn-ghost" type="button">Torna al titolo</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────── Uscita dalla sala ───────────── -->
+    <section id="exit" class="screen screen-dim" hidden aria-label="Prossima sala">
+      <div class="card card-wide">
+        <p class="eyebrow">Sala completata</p>
+        <h2 class="card-title">Prossima tappa</h2>
+        <p class="card-lead">Puoi continuare verso la sala successiva o ripassare: le porte restano aperte.</p>
+        <ol class="next" id="next-rooms"></ol>
+        <div class="card-actions">
+          <button id="btn-exit-back" class="bar bar-cyan" type="button">Torna nella sala</button>
+          <button id="btn-exit-title" class="btn-ghost" type="button">Torna al titolo</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="loading" class="screen">
+      <div class="loader" aria-hidden="true"></div>
+      <p>Costruzione della sala in mattoncini…</p>
+    </div>
+
+    <div id="fatal" class="screen" hidden>
+      <div class="card"><h2 class="card-title">Serve WebGL</h2><p class="card-lead"></p>
+        <p class="card-lead">Prova ad aggiornare il browser o ad attivare l'accelerazione hardware.</p></div>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

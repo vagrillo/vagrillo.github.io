@@ -1,0 +1,110 @@
+/* ==========================================================================
+   Design token di MoESlides — derivati dal volantino GDG DevFest Messina 2026
+   (volantino.jpg, colori misurati sul file).
+
+   Unica fonte di verità: la UI (CSS) e il mondo 3D (src/core/palette.js) leggono
+   da qui. I token con prefisso --c3d- sono colori del mondo 3D.
+   ========================================================================== */
+:root {
+  color-scheme: light;
+
+  /* ── Tipografia ───────────────────────────────────────────────────────── */
+  --font-display: 'Poppins', 'Segoe UI', system-ui, sans-serif;
+  --font-body: 'Open Sans', 'Segoe UI', system-ui, sans-serif;
+
+  /* ── Navy: pannelli del programma, card, barre info ───────────────────── */
+  --navy-950: #0A1726;
+  --navy-900: #0D1E31;
+  --navy-800: #122C45;
+  --navy-700: #152B45;
+  --navy-600: #1C3450;
+  --navy-500: #2A3E55;          /* linee separatori sottili */
+
+  /* ── Inchiostro su navy ───────────────────────────────────────────────── */
+  --on-navy: #FFFFFF;
+  --on-navy-2: #C9D9E3;         /* relatori, testo secondario */
+  --on-navy-3: #8FA3B4;         /* testo terziario */
+
+  /* ── Accenti ──────────────────────────────────────────────────────────── */
+  --cyan-300: #7BE9FF;
+  --cyan-400: #40DDFD;          /* barra "registrazione obbligatoria" */
+  --cyan-500: #1FB9DF;
+  --cyan-700: #0F6E92;
+  --on-cyan: #0B3B57;
+  --gold-100: #FBF0CF;          /* orari del programma */
+  --gold-300: #F6D89C;
+  --gold-400: #F4CD7E;          /* pill gialla in fondo */
+  --gold-500: #F1CB79;          /* "MESSINA IN TASCA", pietra chiara */
+  --gold-600: #D9A84E;
+  --orange-500: #DD8F3A;        /* testo del chip "Builder Track" */
+  --mint-200: #BDEBC4;          /* chip "Developer Track" */
+  --teal-700: #1E6B4A;
+
+  /* ── Colori Google e decorazioni (#, strisce, pallini) ────────────────── */
+  --blue-500: #237EE2;
+  --red-500: #EA4335;
+  --yellow-500: #FBBC04;
+  --green-500: #2DAE55;
+  --lime-200: #BBF3B0;
+  --sky-200: #BBE9F7;
+  --pink-200: #FFC4C6;
+
+  /* ── Superfici chiare e inchiostro ────────────────────────────────────── */
+  --paper: #E9F4F9;             /* fondo della pagina */
+  --white: #FFFFFF;
+  --cream: #FCFBF1;             /* riempimento del titolo */
+  --tan-600: #877B60;           /* contorno del titolo */
+  --ink: #12233A;               /* testo navy su fondo chiaro */
+  --ink-2: #5F6B78;
+
+  /* ── Raggi e ombre ────────────────────────────────────────────────────── */
+  --r-sm: 10px;
+  --r-md: 18px;
+  --r-lg: 28px;
+  --r-pill: 999px;
+  --shadow-panel: 0 12px 34px rgba(13, 30, 49, 0.28);
+  --shadow-chip: 0 3px 0 rgba(13, 30, 49, 0.16);
+
+  /* ==========================================================================
+     Mondo 3D
+     ========================================================================== */
+  --c3d-outline: #1B2436;       /* contorno toon (navy quasi nero) */
+  --c3d-outline-warm: #4E381E;  /* contorno di pietra e legno */
+
+  --c3d-sky-top: #9CD3F1;
+  --c3d-sky-horizon: #E9F6FB;
+  --c3d-cloud: #FFFFFF;
+  --c3d-cloud-line: #A9D6EE;
+
+  --c3d-sea-deep: #2779BD;
+  --c3d-sea-mid: #3999C9;
+  --c3d-sea-light: #6FC5EB;
+  --c3d-foam: #EBF5FD;
+
+  --c3d-mountain-far: #A7D3EC;
+  --c3d-hill: #5CA34C;
+  --c3d-hill-teal: #2E8E6D;
+  --c3d-grass: #86CB63;
+  --c3d-leaf: #3FA65B;
+  --c3d-leaf-light: #79C25E;
+
+  --c3d-sand: #F8E0A8;          /* muri */
+  --c3d-sand-light: #FBEFC6;    /* muri, variante chiara */
+  --c3d-sand-dark: #EFD193;     /* muri, variante scura */
+  --c3d-stone: #E2BF82;         /* base, banchina */
+  --c3d-stone-dark: #C79A4A;
+  --c3d-wood: #B07A3F;
+  --c3d-wood-dark: #7B5626;
+  --c3d-floor-a: #F8E0A8;
+  --c3d-floor-b: #FBEFC6;
+
+  --c3d-roof: #2E8E6D;
+  --c3d-roof-dark: #237459;
+
+  --c3d-minifig-yellow: #FFD23F;
+  --c3d-hair-brown: #5A3A22;
+  --c3d-hair-black: #2B2622;
+  --c3d-hair-blond: #E8B84A;
+  --c3d-hair-grey: #C3C8CE;
+  --c3d-gold: #F0B329;
+}

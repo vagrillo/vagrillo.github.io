@@ -1,0 +1,32 @@
+slide 2:
+
+ in questa slide rappresentare come funziona tipiacamente un transformer denso
+
+
+slide 3 
+
+   rappresentazione schematica di come funziona "in piano" un modello transformer  mixture of expert come Qwen4 35B A3b
+
+spiegando cosa significa A3B
+
+
+Slide 4 si comincia a vedere come funziona Qwen 4 35B
+
+    l'utente  seleziona una delle 4 frasi da completare
+
+     la frase viene convertita in lista di vettori numerici (embeddings)
+
+
+a questo punto la lista di embeddings dello stato 0 viene data in mano ad un robottino che lo porta nella stanza 1 (layer 1)
+
+qui è una sorta di grossa aula universitaria dove c'è un uscire che porta l'embedding ad un robot chiamato "attention" lui prende questa lista
+fa dei calcoli alla lavagna e redige un altr alista
+
+questa lista contiene 256 nomi ordinati per nome
+
+
+
+a questo punto il professore si prende questa lista e chiama  alla lavagna, prima lo studente ciccione "static expert"  e poi prende i primi 8 dalla lista e li chiama alla lavagna
+
+ogni studente è differente dagl altri e ha un nome 
+

@@ -10,6 +10,8 @@ pensato per studenti liceali: concetti semplificati, dialoghi saltabili, analogi
   il token attraversa la porta, l'usciere lo consegna al robottino «attention» che ordina i 256 esperti
   alla lavagna, e il professore chiama il suo «static expert» più i primi 8 della lista — studenti con
   nome e specialità, come nello storyboard. Camera cinematografica segue la lezione dall'interno.
+  In più, il **filmato 🎬 «Gli esperti al cinema»**: tre prove in sequenza — solo top-8, espansione
+  dinamica con la scala di perplessità fino a 16, e il loop degli 8 esperti (giro 2 di 2).
 
 Talk: *Truccare il motore in un modello Mixture of Experts* — Vincenzo Agrillo —
 GDG DevFest Messina 2026, 18 dicembre.

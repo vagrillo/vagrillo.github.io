@@ -617,6 +617,8 @@ export const ROOMS = [
             'Perplessità alta = router indeciso: serve altro aiuto, aggiungo un esperto.',
             'Perplessità bassa = il router è deciso: mi fermo, la squadra è giusta.',
             'Regola dell\'esperimento: l\'espansione la usiamo solo nelle 10 aule full attention, e mai oltre 16 esperti.',
+            'E c\'è anche il «loop»: se il router resta indeciso, gli stessi 8 esperti rilavorano lo strato una seconda volta.',
+            'Guarda il filmato col bottone 🎈 in alto: tre prove, una dopo l\'altra!',
           ],
           numbers: [
             { value: '8 → 16', label: 'esperti convocati' },

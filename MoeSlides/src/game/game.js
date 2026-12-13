@@ -88,6 +88,7 @@ export class Game {
     const on = (selector, fn) => document.querySelector(selector).addEventListener('click', fn);
     on('#btn-start', () => this.begin());
     on('#btn-tour', () => this.tour.start());
+    on('#btn-filmato', () => this.room.startFilmato());
     on('#prompt', () => this.use(this.near));
     on('#btn-resume', () => this.setState('play'));
     on('#btn-restart', () => this.restart());
@@ -253,11 +254,14 @@ export class Game {
     const { input, player } = this;
     player.update(dt, t, input, this.rig.yaw);
     this.rig.update(dt, input, player);
-    // durante la dimostrazione l'aula dirige la camera: il rig non la sovrascrive
-    if (!this.room.demoActive) this.rig.apply();
+    // durante le proiezioni (demo o filmato) l'aula dirige la camera: il rig non la sovrascrive
+    if (!(this.room.demoActive || this.room.filmActive)) this.rig.apply();
     this.setFocus(this.findNear());
     if (input.hit('Escape')) this.setState('pause');
     else if (this.near && input.hit(...INTERACT)) this.use(this.near);
+    // il bottone del filmato vive solo nella Sala 4, fuori dalle proiezioni
+    const filmBtn = document.getElementById('btn-filmato');
+    if (filmBtn) filmBtn.hidden = this.roomId !== 4 || this.room.demoActive || this.room.filmActive;
   }
 
   /** L'interazione più vicina: una stazione, la guida o l'uscita. */
@@ -284,8 +288,8 @@ export class Game {
     this.room.guide.talking = false;
     this.hud.setPrompt(null);
     this.hud.hideTag();
-    // durante la dimostrazione dell'aula la narrazione è dei fumetti 3D
-    if (this.room.demoActive) {
+    // durante le proiezioni dell'aula la narrazione è dei fumetti 3D
+    if (this.room.demoActive || this.room.filmActive) {
       this.near = null;
       return;
     }

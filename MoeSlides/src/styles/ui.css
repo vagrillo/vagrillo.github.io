@@ -227,6 +227,20 @@ kbd {
 }
 .dots i.done { background: var(--gold-300); box-shadow: none; transform: scale(1.15); }
 
+.filmato-btn {
+  position: absolute;
+  left: 50%; top: 64px;
+  transform: translateX(-50%);
+  border: 0;
+  background: var(--mint-200);
+  color: var(--navy-900);
+  font: 700 clamp(13px, 2vh, 17px)/1.2 var(--font-body);
+  border-radius: 999px;
+  padding: .6em 1.3em;
+  box-shadow: 0 4px 0 rgba(13, 30, 49, .18), 0 14px 30px rgba(13, 30, 49, .26);
+}
+.filmato-btn:hover { filter: brightness(1.05); transform: translateX(-50%) scale(1.04); }
+
 .aula-chip {
   position: absolute;
   left: 50%; top: 12px;
@@ -757,7 +771,21 @@ kbd {
   }
   .joystick.active .stick { background: var(--gold-300); }
   .hud-help { display: none; }
-  .aula-chip {
+  .filmato-btn {
+  position: absolute;
+  left: 50%; top: 64px;
+  transform: translateX(-50%);
+  border: 0;
+  background: var(--mint-200);
+  color: var(--navy-900);
+  font: 700 clamp(13px, 2vh, 17px)/1.2 var(--font-body);
+  border-radius: 999px;
+  padding: .6em 1.3em;
+  box-shadow: 0 4px 0 rgba(13, 30, 49, .18), 0 14px 30px rgba(13, 30, 49, .26);
+}
+.filmato-btn:hover { filter: brightness(1.05); transform: translateX(-50%) scale(1.04); }
+
+.aula-chip {
   position: absolute;
   left: 50%; top: 12px;
   transform: translateX(-50%);

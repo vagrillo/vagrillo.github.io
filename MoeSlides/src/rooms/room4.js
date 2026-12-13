@@ -586,6 +586,10 @@ export function buildRoom4(kit, flat, group, data = ROOMS[3]) {
     stesso: note('Lo zaino arricchito passa alla prossima aula!', '--gold-100', 3.6),
     exp: note("Il router è indeciso: attivo l'espansione!", '--mint-200', 3.2),
     cap: note('16 esperti: il tetto dell\'espansione', '--mint-200', 2.8),
+    act1: note('Prova 1 — solo top-8: il router è sicuro', '--cyan-400', 3.4),
+    act2: note('Prova 2 — token difficile: router indeciso → espansione!', '--mint-200', 3.6),
+    act3: note('Prova 3 — il LOOP: stessi 8 esperti, si rilavora lo strato', '--gold-100', 3.6),
+    giri: note('giro 2 di 2: stessa squadra, nuovo giro', '--mint-200', 2.8),
   };
   notes.usciere.position.set(2.4, 8.4, -19.4);
   notes.attention.position.set(-11, 8.6, -3);
@@ -594,6 +598,10 @@ export function buildRoom4(kit, flat, group, data = ROOMS[3]) {
   notes.stesso.position.set(0, 8.8, 8);
   notes.exp.position.set(0, 10.4, 17);
   notes.cap.position.set(0, 10.4, 16.2);
+  notes.act1.position.set(0, 10.2, 17.2);
+  notes.act2.position.set(0, 10.2, 17.2);
+  notes.act3.position.set(0, 10.2, 17.2);
+  notes.giri.position.set(0, 8.8, 9);
 
   // ── token viaggiatore ──
   const tokenMesh = new THREE.Mesh(
@@ -787,6 +795,7 @@ export function buildRoom4(kit, flat, group, data = ROOMS[3]) {
   }
 
   function startDemo(idx) {
+    if (film.active) return;           // il filmato ha la precedenza sulla coda
     demo.active = true;
     demo.step = 0;
     demo.t = 0;
@@ -830,6 +839,115 @@ export function buildRoom4(kit, flat, group, data = ROOMS[3]) {
   const aulaChip = document.getElementById('aula-chip');
   const chipNum = document.getElementById('aula-num');
 
+  /* ── il filmato degli esperti: tre prove in sequenza ──
+     Atto 1 · solo top-8 (senza espansione)
+     Atto 2 · espansione dinamica: perplessità alta → +esperti fino a 16
+     Atto 3 · il loop degli 8: stessa squadra, lo strato si rilavora */
+  const film = { active: false, step: 0, t: 0, aula: 4, steps: [] };
+
+  const seatsTo = (list) => (local) => list.forEach((c, i) => {
+    const k = Math.max(0, Math.min(1, (local - i * 0.35) / 1.4));
+    if (k > 0) walk(c.fig, c.seatPos, c.spotPos, k);
+  });
+  const seatsBack = (list) => (local) => list.forEach((c) => {
+    const k = Math.min(1, local / 1.6);
+    if (k > 0) walk(c.fig, c.spotPos, c.seatPos, k);
+  });
+
+  function buildFilmSteps() {
+    const S = [];
+    const note = (which, on) => () => { notes[which].visible = on; };
+    const gauge = (v, l) => () => gaugePanel.userData.setGauge(v, l);
+    const P2 = demo.path[2], P3 = demo.path[3];
+
+    /* setup: un token difficile arriva all'Aula 4 — quella full attention */
+    S.push({
+      dur: 1.4,
+      enter: () => { setAula(4); gaugePanel.visible = true; gaugePanel.userData.setGauge(0.25, 'decisa'); },
+    });
+
+    /* ── atto 1 · senza espansione: bastano gli 8 ── */
+    S.push({ dur: 2.4, enter: () => { profBoard.userData.setCalled(CALLED); notes.act1.visible = true; },
+             tick: (l) => moveToken(P2, P3, l / 2.4),
+             exit: () => { notes.act1.visible = false; } });
+    S.push({ dur: 4.2, enter: () => { seTag.visible = true; }, tick: seatsTo(called) });
+    S.push({ dur: 2, enter: gauge(0.25, 'decisa — bastano 8') });
+
+    /* ── atto 2 · espansione dinamica: scala di perplessità fino a 16 ── */
+    S.push({ dur: 1.8, enter: () => { resetStudents(); notes.act2.visible = true;
+               gaugePanel.userData.setGauge(0.92, 'indecisa'); },
+             exit: () => { notes.act2.visible = false; } });
+    S.push({ dur: 3.2, enter: () => { profBoard.userData.setCalled(CALLED); seTag.visible = true; },
+             tick: seatsTo(called) });
+    S.push({ dur: 1.3, enter: gauge(0.78, 'indecisa — +3') });
+    S.push({ dur: 3.4, enter: () => profBoard.userData.setCalled(CALLED.concat(EXPANSION.slice(0, 3))),
+             tick: seatsTo(expansion.slice(0, 3)) });
+    S.push({ dur: 1.2, enter: gauge(0.62, 'ancora indecisa — +3') });
+    S.push({ dur: 3.4, enter: () => profBoard.userData.setCalled(CALLED.concat(EXPANSION.slice(0, 6))),
+             tick: seatsTo(expansion.slice(3, 6)) });
+    S.push({ dur: 1.2, enter: gauge(0.5, 'ancora indecisa — +2') });
+    S.push({ dur: 3.2, enter: () => profBoard.userData.setCalled(CALLED.concat(EXPANSION)),
+             tick: seatsTo(expansion.slice(6, 8)) });
+    S.push({ dur: 2, enter: () => { gaugePanel.userData.setGauge(0.28, 'decisa — tetto 16'); notes.cap.visible = true; },
+             exit: () => { notes.cap.visible = false; } });
+
+    /* ── atto 3 · il loop degli 8: stessa squadra, lo strato si rilavora ── */
+    S.push({ dur: 1.8, enter: () => {
+        profBoard.userData.setCalled(CALLED);
+        resetStudents();
+        seTag.visible = true;
+        notes.act3.visible = true;
+        gaugePanel.userData.setGauge(0.55, 'indecisa → ripeto lo strato');
+      }, exit: () => { notes.act3.visible = false; } });
+    S.push({ dur: 3.4, tick: seatsTo(called) });
+    S.push({ dur: 1.4, enter: () => { notes.giri.visible = true; gaugePanel.userData.setGauge(0.5, 'indecisa — giro 2'); } });
+    S.push({ dur: 2.2, tick: seatsBack(called) });
+    S.push({ dur: 3.4, tick: seatsTo(called) });
+    S.push({ dur: 1.6, enter: () => { notes.giri.visible = false; gaugePanel.userData.setGauge(0.28, 'decisa — 2 giri bastano'); } });
+    S.push({ dur: 2.6 });   // respiro finale
+    return S;
+  }
+
+  function startFilmato() {
+    if (demo.active || film.active) return;
+    film.active = true;
+    film.step = 0;
+    film.t = 0;
+    film.aula = 4;
+    film.hold = 0;
+    film.steps = buildFilmSteps();
+    setAula(4);
+    resetStudents();
+    profBoard.userData.setCalled([]);
+    for (const n of Object.values(notes)) n.visible = false;
+    gaugePanel.visible = false;
+    tokenMesh.visible = true;
+    tokenMesh.position.copy(demo.path[2]);
+  }
+
+  function tickFilmato(dt) {
+    if (!film.active) return;
+    film.t += dt;
+    let guard = 0;
+    while (film.step < film.steps.length && film.t >= film.steps[film.step].dur && guard++ < 60) {
+      const st = film.steps[film.step];
+      film.t -= st.dur;
+      st.exit?.();
+      film.step++;
+      film.steps[film.step]?.enter?.();
+    }
+    if (film.step >= film.steps.length) {
+      film.active = false;
+      film.step = 0;
+      film.t = 0;
+      gaugePanel.visible = false;
+      tokenMesh.visible = false;
+      resetStudents();
+      return;
+    }
+    film.steps[film.step].tick?.(film.t);
+  }
+
   return {
     group,
     data,
@@ -856,11 +974,18 @@ export function buildRoom4(kit, flat, group, data = ROOMS[3]) {
       { minX: -11.2, maxX: 11.2, minZ: ROWS[3].z - 1.3, maxZ: ROWS[3].z + 1.3 },
     ],
     startDemo,
+    startFilmato,
     get demoActive() {
       return demo.active;
     },
     get aulaNumber() {
-      return demo.aula;
+      return demo.active ? demo.aula : film.aula;
+    },
+    get filmActive() {
+      return film.active;
+    },
+    get filmStep() {
+      return film.step;
     },
     get demoStep() {
       return demo.step;
@@ -868,10 +993,16 @@ export function buildRoom4(kit, flat, group, data = ROOMS[3]) {
     get debugResult() {
       return resultData;
     },
-    /** Durante la demo la camera non segue il giocatore: tre regie a seconda del
-        passo — il token in viaggio, la chiamata alla lavagna, la decodifica. */
+    /** Durante la demo (o il filmato) la camera non segue il giocatore: tre regie
+        a seconda del passo — il token in viaggio, la chiamata, la decodifica. */
     updateCinematic(dt, t, camera) {
-      if (demo.step >= 12) {
+      if (film.active) {
+        // nel filmato la scena è sempre l'aula: cravale alto su lavagna e classe
+        camera.position.lerp(_camA, 1 - Math.exp(-dt * 2.2));
+        camera.lookAt(_camLookA);
+        return;
+      }
+      if (demo.step >= 16) {
         // decodifica: il pannello con i candidati e la parola
         camera.position.lerp(_camC, 1 - Math.exp(-dt * 2.2));
         camera.lookAt(_camLookC);
@@ -898,13 +1029,16 @@ export function buildRoom4(kit, flat, group, data = ROOMS[3]) {
     },
 
     update(dt, t, playerPos, camera) {
-      if (demo.active && camera) this.updateCinematic(dt, t, camera);
+      const showreel = demo.active || film.active;
+      if (showreel && camera) this.updateCinematic(dt, t, camera);
       tickDemo(dt, t);
+      tickFilmato(dt);
       // indicatore AULA N nell'HUD: sempre leggibile, qualunque inquadratura
       const chip = aulaChip;
       if (chip) {
-        chip.hidden = !demo.active;
-        if (chipNum.textContent !== String(demo.aula)) chipNum.textContent = demo.aula;
+        chip.hidden = !showreel;
+        const n = demo.active ? demo.aula : film.aula;
+        if (chipNum.textContent !== String(n)) chipNum.textContent = n;
       }
       void afterDemo;
       for (const s of stations) {
@@ -922,8 +1056,8 @@ export function buildRoom4(kit, flat, group, data = ROOMS[3]) {
   };
 }
 
-const _camA = new THREE.Vector3(-10, 13.5, 6);        // cravale: lavagna, cattedra e studenti
-const _camLookA = new THREE.Vector3(0, 3.5, 15);
+const _camA = new THREE.Vector3(-9, 16.5, -8);        // cravale alto: l'aula intera, lavagna compresa
+const _camLookA = new THREE.Vector3(0, 4, 14);
 const _camC = new THREE.Vector3(2.5, 7, 11.5);        // decodifica: il pannello dei candidati
 const _camLookC = new THREE.Vector3(9, 4.5, 21);
 const _camB = new THREE.Vector3();

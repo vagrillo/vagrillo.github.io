@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Presentazione · Truccare il motore in un modello Mixture of Experts</title>
+  <meta name="description" content="Il talk completo in slide: la storia dei MoE, il transformer denso, Qwen4-35B-A3B (40 strati, n-gram, 8 esperti su 256) e l'espansione fino a 16 con i risultati su Zenodo.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="src/styles/fonts.css">
+  <link rel="stylesheet" href="src/styles/tokens.css">
+  <link rel="stylesheet" href="src/styles/ui.css">
+  <link rel="stylesheet" href="src/styles/presentation.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/three.module.js" } }
+  </script>
+</head>
+<body>
+  <div id="pres-root">
+    <div id="pres-pages"></div>
+  </div>
+
+  <div id="pres-bar">
+    <button id="p-first" type="button" title="Prima slide">⏮</button>
+    <button id="p-prev" type="button" title="Slide precedente (←)">‹</button>
+    <span id="pres-counter">1 / 1</span>
+    <button id="p-next" type="button" title="Slide successiva (→)">›</button>
+    <button id="p-last" type="button" title="Ultima slide">⏭</button>
+    <button id="p-print" type="button" title="Stampa o salva in PDF">Stampa / PDF</button>
+    <a id="p-home" href="index.html" title="Torna al gioco">🎮 Gioco</a>
+  </div>
+
+  <script type="module">
+    import { buildSlide } from './src/game/slides.js';
+    import { ROOMS, EVENT } from './src/content/chapters.js';
+    import { token } from './src/core/palette.js';
+
+    await document.fonts.ready;
+
+    const PAGES = 1280, PAGEH = 720;
+    const root = document.getElementById('pres-pages');
+
+    function el(tag, cls, ...children) {
+      const node = document.createElement(tag);
+      if (cls) node.className = cls;
+      for (const child of children) {
+        if (child == null || child === false) continue;
+        if (child instanceof Node) node.append(child);
+        else if (typeof child === 'object') {
+          for (const [name, value] of Object.entries(child)) node.setAttribute(name, value);
+        } else node.append(document.createTextNode(child));
+      }
+      return node;
+    }
+
+    /** Cornice comune: intestazione del talk + striscia dei loghi con il numero di pagina. */
+    function chrome(body, label) {
+      const page = el('div', 'deck-page');
+      const slide = el('article', 'slide');
+      slide.append(
+        el('header', 's-master',
+          el('span', 's-talk', EVENT.title),
+          el('span', 's-meta', EVENT.author, el('i', null, '·'), EVENT.date)),
+        body,
+        el('footer', 's-strip',
+          (() => {
+            const row = el('div', 's-logos');
+            for (const f of ['gdg', 'gdg-nebrodi-h', 'iis-verona-trento-h', 'devfest-mediterranean', 'wtm-italia', 'flutter-messina']) {
+              row.append(el('img', 'logo', { src: `assets/logos/${f}.png`, alt: '' }));
+            }
+            return row;
+          })(),
+          el('span', 's-page', label)));
+      page.append(slide);
+      root.append(page);
+      pageLabels.push(label);
+      return page;
+    }
+
+    function slideTitle() {
+      const body = el('section', 's-panel s-title-body');
+      body.style.display = 'grid';
+      body.append(
+        el('p', 's-eyebrow', el('span', 'chip', { style: `background:${token('--cyan-400')};color:${token('--on-cyan')}` }, 'GDG DEVFEST MESSINA 2026 · SPECIAL EDITION')),
+        el('h2', 's-title-big', 'Truccare il motore in un modello Mixture of Experts'),
+        el('p', 's-title-sub', 'Come funziona, come si apre, come si espande: da Hinton a Qwen4-35B-A3B'),
+        el('p', 's-title-meta', `${EVENT.author} · ${EVENT.date} · ${EVENT.venue}`));
+      return chrome(body, 'titolo');
+    }
+
+    function slideAgenda() {
+      const body = el('section', 's-panel');
+      body.style.display = 'grid';
+      body.style.placeContent = 'center';
+      body.append(el('h2', 's-title', 'Il percorso: 5 sale, 20 minuti'));
+      const list = el('ul', 's-agenda');
+      const rows = [
+        ['Sala 1', 'La storia dei MoE: 1991, Mixtral, oggi', '~3 min'],
+        ['Sala 2', 'Il transformer denso, in 4 stazioni', '~4 min'],
+        ['Sala 3', 'Qwen4-35B-A3B in piano: 40 aule, n-gram, 8/256', '~5 min'],
+        ['Sala 4', "L'aula universitaria: professore ed esperti (dimostrazione)", '~5 min'],
+        ['Sala 5', "L'espansione 8 → 16 e i risultati del paper", '~3 min'],
+      ];
+      for (const [sala, what, min] of rows) {
+        list.append(el('li', null, el('b', null, sala), el('strong', null, what), el('span', null, min)));
+      }
+      body.append(list);
+      return chrome(body, 'agenda · 20 minuti');
+    }
+
+    function slideSection(room, min) {
+      const body = el('section', 's-panel s-section-body');
+      body.append(
+        el('span', 's-section-num', String(room.number)),
+        el('h2', 's-section-title', room.title),
+        el('p', 's-section-tag', room.tagline),
+        el('span', 's-section-min', { style: `background:${token('--gold-400')};color:${token('--navy-900')}` }, `≈ ${min} minuti`));
+      return chrome(body, `sala ${room.number} · inizio`);
+    }
+
+    function slideRecap() {
+      const body = el('section', 's-panel');
+      body.style.display = 'grid';
+      body.style.placeContent = 'center';
+      body.append(
+        el('h2', 's-title', 'Tutto il talk in nove numeri'),
+        el('div', 's-numbers',
+          el('div', 'num', el('b', null, '1991'), el('span', null, 'nasce l\u2019idea dei MoE (Hinton)')),
+          el('div', 'num', el('b', null, '8 + 1'), el('span', null, 'esperti per token, su 256')),
+          el('div', 'num', el('b', null, '40'), el('span', null, 'aula-strati: 30 veloci + 10 full attention')),
+          el('div', 'num', el('b', null, '20,5B'), el('span', null, 'il dizionario degli n-gram')),
+          el('div', 'num', el('b', null, '35B / 3B'), el('span', null, 'parametri totali / attivi: A3B')),
+          el('div', 'num', el('b', null, '8 → 16'), el('span', null, "l'espansione: solo nelle aule full attention")),
+          el('div', 'num', el('b', null, '−8,5%'), el('span', null, 'token di reasoning (paper Zenodo)')),
+          el('div', 'num', el('b', null, '84,5%'), el('span', null, 'accuratezza invariata su MMLU-Pro')),
+          el('div', 'num', el('b', null, '0'), el('span', null, 'pesi del modello modificati')),
+          el('p', 's-note', 'Paper: DOI 10.5281/zenodo.22255483 · Codice: github.com/vagrillo/AgrillaMoE')));
+      return chrome(body, 'riepilogo');
+    }
+
+    function slideThanks() {
+      const body = el('section', 's-panel s-title-body');
+      body.append(
+        el('h2', 's-title-big', 'Grazie!'),
+        el('p', 's-title-sub', 'Ora sapete come funziona un Mixture of Experts… e come si trucca il motore.'),
+        el('p', 's-title-meta', 'Registrazione: bit.ly/devfest_me2026 · Il gioco: MoeSlides/index.html · Paper: DOI 10.5281/zenodo.22255483'));
+      return chrome(body, 'grazie');
+    }
+
+    /* ── impagina: titolo, agenda, poi per ogni sala sezione + schede ── */
+    const pageLabels = [];
+    const add = (node, label) => {
+      // le pagine di intestazione arrivano già incapsulate: non duplicare la carta
+      const page = node.classList.contains('deck-page')
+        ? node
+        : (() => { const p = el('div', 'deck-page'); p.append(node); return p; })();
+      root.append(page);
+      pageLabels.push(label);
+    };
+
+    add(slideTitle(), 'titolo');
+    add(slideAgenda(), 'agenda');
+
+    const MINUTI = { 1: 3, 2: 4, 3: 5, 4: 5, 5: 3 };
+    for (const room of ROOMS) {
+      add(slideSection(room, MINUTI[room.number] ?? 4), `sala ${room.number} · inizio`);
+      for (const station of room.stations) {
+        station.slides.forEach((slide) => {
+          const node = buildSlide({ slide, station }, room.number, 1, 0);   // i totali li riscrive il pass finale
+          add(node, `sala ${room.number} · ${station.year ?? station.id}`);
+        });
+      }
+    }
+    add(slideRecap(), 'riepilogo');
+    add(slideThanks(), 'grazie');
+
+    // strisce con etichetta e conteggio definitivo
+    const total = root.children.length;
+    root.querySelectorAll('.deck-page .s-page').forEach((n, i) => {
+      n.textContent = `${pageLabels[i] ?? ''} · ${i + 1} / ${total}`;
+    });
+
+    /* ── player ── */
+    let index = 0;
+    const counter = document.getElementById('pres-counter');
+    const pages = [...root.querySelectorAll('.deck-page')];
+
+    function show(i) {
+      index = Math.max(0, Math.min(pages.length - 1, i));
+      pages.forEach((p, k) => p.classList.toggle('current', k === index));
+      counter.textContent = `${index + 1} / ${pages.length}`;
+    }
+
+    const prev = () => show(index - 1);
+    const next = () => show(index + 1);
+    document.getElementById('p-prev').addEventListener('click', prev);
+    document.getElementById('p-next').addEventListener('click', next);
+    document.getElementById('p-first').addEventListener('click', () => show(0));
+    document.getElementById('p-last').addEventListener('click', () => show(pages.length - 1));
+    document.getElementById('p-print').addEventListener('click', () => {
+      root.classList.add('printing');
+      window.print();
+      setTimeout(() => root.classList.remove('printing'), 300);
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); next(); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prev(); }
+      else if (e.key === 'Home') show(0);
+      else if (e.key === 'End') show(pages.length - 1);
+    });
+
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('#pres-bar') || e.target.closest('a')) return;
+      next();
+    });
+
+    /* scala il deck con una trasformazione: lo zoom CSS rompe il layout
+       delle griglie negli antenati (bug noto di Chromium) */
+    function fit() {
+      const scale = Math.min(window.innerWidth / (PAGES + 24), (window.innerHeight - 90) / (PAGEH + 24), 1);
+      const pages = document.getElementById('pres-pages');
+      const offsetX = Math.max(0, (window.innerWidth - PAGES * scale) / 2);
+      pages.style.transformOrigin = 'top left';
+      pages.style.transform = `translateX(${offsetX}px) scale(${scale})`;
+      pages.style.marginBottom = `${Math.round(-PAGEH * (1 - scale))}px`;
+    }
+    window.addEventListener('resize', fit);
+    fit();
+
+    show(0);
+    window.__presentazione = { pages: pages.length };
+  </script>
+</body>
+</html>

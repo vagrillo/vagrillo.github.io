@@ -29,6 +29,7 @@ python3 serve.py          # http://localhost:8080   (oppure: python3 serve.py 90
 | --- | --- |
 | `index.html` | Il gioco |
 | `style-reference.html` | Il riferimento di stile: palette, caratteri, componenti, loghi, mondo 3D |
+| `presentazione.html` | **Il talk completo in slide** (~30 pagine, con titolo, agenda e riepilogo) — navigabile con le frecce e stampabile in PDF |
 | `slides.html` | Tutte le slide in fila, a grandezza naturale (per rileggerle e per gli screenshot) |
 | `slides.html` in più: anteprima di tutte le slide | — |
 | `lab.html?view=…` | Laboratorio 3D: `lineup` `materials` `emblems` `world` `hall` `timeline` |

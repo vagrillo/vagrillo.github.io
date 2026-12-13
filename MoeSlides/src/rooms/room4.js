@@ -648,20 +648,58 @@ export function buildRoom4(kit, flat, group, data = ROOMS[3]) {
   const setAula = (n) => { demo.aula = n; aulaSign.userData.setAula(n); };
 
   /** avanza gli studenti convocati verso la lavagna (scaglionati) */
-  /** avanza gli studenti dell'espansione [from, to) con partenza scaglionata */
-  const expansionWalk = (local, from, to) => {
-    for (let i = from; i < to; i++) {
-      const c = expansion[i];
-      const k = Math.max(0, Math.min(1, (local - (i - from) * 0.5) / 1.5));
-      if (k > 0) walk(c.fig, c.seatPos, c.spotPos, k);
+  /** percorso a scavalco: banco → disimpegno → corridoio centrale → fronte lavagna.
+      Nessuno attraversa più i banchi occupati dai compagni seduti. */
+  const polyToSpot = (c) => {
+    const lane = c.seatPos.x > 0 ? 1.2 : -1.2;
+    return [
+      c.seatPos.clone(),
+      new THREE.Vector3(c.seatPos.x, c.seatPos.y, Math.max(1.6, c.seatPos.z - 1.7)),
+      new THREE.Vector3(lane, c.seatPos.y, Math.max(1.6, c.seatPos.z - 1.7)),
+      new THREE.Vector3(lane, c.seatPos.y, c.spotPos.z - 1.3),
+      c.spotPos.clone(),
+    ];
+  };
+  const polyToSeat = (c) => polyToSpot(c).slice().reverse();
+
+  /** cammina lungo la polilinea: k ∈ [0,1] normalizzato sulla lunghezza totale */
+  const walkPolyline = (fig, pts, k) => {
+    const segs = [];
+    let totalLen = 0;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const len = pts[i].distanceTo(pts[i + 1]);
+      segs.push(len);
+      totalLen += len;
     }
+    let dist = Math.max(0, Math.min(1, k)) * totalLen;
+    for (let i = 0; i < segs.length; i++) {
+      if (dist <= segs[i] || i === segs.length - 1) {
+        walk(fig, pts[i], pts[i + 1], segs[i] > 0 ? dist / segs[i] : 1);
+        return;
+      }
+      dist -= segs[i];
+    }
+  };
+
+  /** il gruppo percorre le proprie polilinee con partenza scaglionata */
+  const groupWalk = (list, local, dur, toSpots) => list.forEach((c, i) => {
+    const k = Math.max(0, Math.min(1, (local - i * 0.35) / dur));
+    if (k > 0) walkPolyline(c.fig, toSpots ? polyToSpot(c) : polyToSpot(c).slice().reverse(), k);
+  });
+
+  const expansionWalk = (local, from, to) => {
+    const group = expansion.slice(from, to);
+    group.forEach((c, i) => {
+      const k = Math.max(0, Math.min(1, (local - i * 0.5) / 2.2));
+      if (k > 0) walkPolyline(c.fig, polyToSpot(c), k);
+    });
   };
 
   const studentsWalk = (local) => {
     called.forEach((c, i) => {
-      const k = Math.max(0, Math.min(1, (local - i * 0.4) / 1.5));
+      const k = Math.max(0, Math.min(1, (local - i * 0.4) / 1.8));
       if (k > 0) {
-        walk(c.fig, c.seatPos, c.spotPos, k);
+        walkPolyline(c.fig, polyToSpot(c), k);
         if (k >= 1) c.tag.visible = true;
       }
     });
@@ -746,10 +784,10 @@ export function buildRoom4(kit, flat, group, data = ROOMS[3]) {
 
     /* ── Aula 2, 3, 4: rientro e giro veloce ── */
     S.push({
-      dur: 2.2,
+      dur: 2.4,
       enter: () => { setAula(2); notes.stesso.visible = true; },
       exit: () => { notes.stesso.visible = false; },
-      tick: (l) => moveToken(demo.path[3], demo.path[2], l / 2.2),
+      tick: (l) => moveToken(demo.path[3], demo.path[2], l / 2.4),
     });
     S.push({ dur: 1.3, enter: () => { setAula(3); notes.attention.visible = true; }, exit: () => { notes.attention.visible = false; } });
     S.push({ dur: 1.5, enter: () => { setAula(4); }, tick: (l) => moveToken(demo.path[2], demo.path[3], l / 1.5) });
@@ -908,44 +946,53 @@ export function buildRoom4(kit, flat, group, data = ROOMS[3]) {
     return S;
   }
 
-  function startFilmato() {
+  /** Avvia il filmato, anche a metà: from/until delimitano la scena
+      (0-3 prova 1 · 4-12 espansione · 13-18 loop · 0-19 completo). */
+  function startFilmato(from = 0, until = 19) {
     if (demo.active || film.active) return;
+    film.steps = buildFilmSteps();
+    film.until = Math.min(until, film.steps.length - 1);
+    from = Math.max(0, Math.min(from, film.until));
     film.active = true;
-    film.step = 0;
+    film.step = from;
     film.t = 0;
     film.aula = 4;
-    film.hold = 0;
-    film.steps = buildFilmSteps();
-    setAula(4);
-    resetStudents();
-    profBoard.userData.setCalled([]);
+    // applica gli effetti dei passi saltati (cartelli, squadre, perplessità)
+    for (let k = 0; k < from; k++) {
+      film.steps[k].enter?.();
+      film.steps[k].exit?.();
+    }
     for (const n of Object.values(notes)) n.visible = false;
+    gaugePanel.visible = from <= 12;           // la perplessità si vede fino al tetto 16
+    tokenMesh.visible = false;
+    resetStudents();
+  }
+
+  function stopFilmato() {
+    film.active = false;
+    film.step = 0;
+    film.t = 0;
     gaugePanel.visible = false;
-    tokenMesh.visible = true;
-    tokenMesh.position.copy(demo.path[2]);
+    tokenMesh.visible = false;
+    resetStudents();
   }
 
   function tickFilmato(dt) {
     if (!film.active) return;
     film.t += dt;
     let guard = 0;
-    while (film.step < film.steps.length && film.t >= film.steps[film.step].dur && guard++ < 60) {
+    while (film.step <= film.until && film.t >= film.steps[film.step].dur && guard++ < 60) {
       const st = film.steps[film.step];
       film.t -= st.dur;
       st.exit?.();
       film.step++;
+      if (film.step > film.until) {
+        stopFilmato();
+        return;
+      }
       film.steps[film.step]?.enter?.();
     }
-    if (film.step >= film.steps.length) {
-      film.active = false;
-      film.step = 0;
-      film.t = 0;
-      gaugePanel.visible = false;
-      tokenMesh.visible = false;
-      resetStudents();
-      return;
-    }
-    film.steps[film.step].tick?.(film.t);
+    film.steps[film.step]?.tick?.(film.t);
   }
 
   return {
@@ -975,6 +1022,7 @@ export function buildRoom4(kit, flat, group, data = ROOMS[3]) {
     ],
     startDemo,
     startFilmato,
+    stopFilmato,
     get demoActive() {
       return demo.active;
     },

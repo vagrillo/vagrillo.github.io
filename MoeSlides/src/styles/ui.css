@@ -640,6 +640,37 @@ kbd {
 .phrase-btn:hover { background: var(--navy-600); transform: translateX(4px); }
 .phrase-btn:active { transform: translateY(2px); }
 
+.somm-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin: 0 0 1.2em; }
+.somm-group h3 { margin: 0 0 .6em; font: 700 15px/1.2 var(--font-display); letter-spacing: .08em; text-transform: uppercase; color: var(--cyan-700); }
+.somm-group ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.somm-group button {
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: var(--navy-800);
+  color: var(--on-navy);
+  border-radius: 12px;
+  padding: 10px 14px;
+  font: 600 15px/1.35 var(--font-body);
+  box-shadow: 0 3px 0 rgba(13, 30, 49, .18);
+}
+.somm-group button b { color: var(--gold-100); font-family: var(--font-display); margin-right: .4em; }
+.somm-group button:hover { background: var(--cyan-400); color: var(--on-cyan); }
+.somm-group button:hover b { color: var(--navy-900); }
+
+.sommario-btn {
+  position: absolute;
+  left: 14px; top: 12px;
+  border: 0;
+  background: var(--navy-800);
+  color: var(--gold-100);
+  font: 700 clamp(13px, 2vh, 16px)/1 var(--font-display);
+  border-radius: 999px;
+  padding: .55em 1.1em;
+  box-shadow: 0 4px 0 var(--navy-950), 0 12px 28px rgba(13, 30, 49, .26);
+}
+.sommario-btn:hover { background: var(--cyan-400); color: var(--on-cyan); }
+
 .next { margin: 0 0 1.2em; padding: 0; list-style: none; display: grid; gap: 8px; counter-reset: none; }
 .next li {
   display: grid;

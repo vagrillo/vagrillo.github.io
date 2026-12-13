@@ -90,6 +90,7 @@
       <div id="aula-chip" class="aula-chip" hidden><b id="aula-num">1</b><span>/ 40 aule</span></div>
 
       <button id="btn-filmato" class="filmato-btn" type="button" hidden>🎬 Gli esperti al cinema · 8, espansione e loop</button>
+      <button id="btn-sommario" class="sommario-btn" type="button" hidden>☰ Scene</button>
 
       <p class="hud-help"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> cammina <i>·</i> trascina per ruotare <i>·</i> <kbd>E</kbd> interagisci <i>·</i> <kbd>Esc</kbd> pausa</p>
 
@@ -147,6 +148,27 @@
       </div>
     </section>
 
+    <!-- ───────────── Sommario scene ───────────── -->
+    <section id="sommario" class="screen screen-dim" hidden aria-label="Sommario delle scene">
+      <div class="card card-wide">
+        <p class="eyebrow">Sommario</p>
+        <h2 class="card-title">Salta direttamente alle scene</h2>
+        <div class="somm-grid">
+          <div class="somm-group">
+            <h3>Le sale</h3>
+            <ul id="somm-sale"></ul>
+          </div>
+          <div class="somm-group">
+            <h3>Gli esperti al cinema (Sala 4)</h3>
+            <ul id="somm-film"></ul>
+          </div>
+        </div>
+        <div class="card-actions">
+          <button id="btn-somm-close" class="bar bar-cyan" type="button">Torna al gioco</button>
+        </div>
+      </div>
+    </section>
+
     <!-- ───────────── Pausa ───────────── -->
     <section id="pause" class="screen screen-dim" hidden aria-label="Pausa">
       <div class="card">
@@ -161,6 +183,7 @@
         </dl>
         <div class="card-actions">
           <button id="btn-resume" class="bar bar-cyan" type="button">Riprendi</button>
+          <button id="btn-sommario-pause" class="btn-ghost" type="button">☰ Sommario scene</button>
           <button id="btn-restart" class="btn-ghost" type="button">Ricomincia la sala</button>
           <button id="btn-to-title" class="btn-ghost" type="button">Torna al titolo</button>
         </div>

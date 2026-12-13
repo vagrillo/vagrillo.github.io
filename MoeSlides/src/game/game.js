@@ -5,6 +5,7 @@ import { FollowCamera } from './camera.js';
 import { Hud } from './hud.js';
 import { SlideDeck } from './slides.js';
 import { TourController } from './tour.js';
+import { ROOMS } from '../content/chapters.js';
 
 const INTERACT = ['KeyE', 'Enter', 'Space'];
 const ENTER_TIME = 1.9;      // secondi di volo dal titolo al personaggio
@@ -89,6 +90,9 @@ export class Game {
     on('#btn-start', () => this.begin());
     on('#btn-tour', () => this.tour.start());
     on('#btn-filmato', () => this.room.startFilmato());
+    on('#btn-sommario', () => this.openSommario());
+    on('#btn-sommario-pause', () => this.openSommario());
+    on('#btn-somm-close', () => this.closeSommario());
     on('#prompt', () => this.use(this.near));
     on('#btn-resume', () => this.setState('play'));
     on('#btn-restart', () => this.restart());
@@ -151,6 +155,7 @@ export class Game {
    */
   switchRoom(targetId, { silent = false } = {}) {
     if (targetId === this.roomId) return;
+    if (this.roomId === 4 && targetId !== 4) this.rooms[4].stopFilmato();
     this.dialogue = null;
     this.hud.hideTag();
     this.hud.setPrompt(null);
@@ -195,6 +200,7 @@ export class Game {
       case 'dialogue': this.tickDialogue(dt, t); break;
       case 'slide': this.deck.tick(input); break;
       case 'phrase': if (input.hit('Escape')) this.closePhrasePicker(); break;
+      case 'sommario': if (input.hit('Escape', 'Enter')) this.closeSommario(); break;
       case 'tour':
         this.tour.tick(dt);
         if (input.hit('Escape')) this.tour.stop();
@@ -262,6 +268,9 @@ export class Game {
     // il bottone del filmato vive solo nella Sala 4, fuori dalle proiezioni
     const filmBtn = document.getElementById('btn-filmato');
     if (filmBtn) filmBtn.hidden = this.roomId !== 4 || this.room.demoActive || this.room.filmActive;
+    // il sommario è sempre a portata di mano (fuori dalle proiezioni)
+    const sommBtn = document.getElementById('btn-sommario');
+    if (sommBtn) sommBtn.hidden = this.room.demoActive || this.room.filmActive;
   }
 
   /** L'interazione più vicina: una stazione, la guida o l'uscita. */
@@ -405,6 +414,56 @@ export class Game {
       d.chars = 0;
       this.paintDialogue();
     }
+  }
+
+  /* ─────────────────── Sommario scene ─────────────────── */
+
+  openSommario() {
+    const layer = document.getElementById('sommario');
+    const sale = document.getElementById('somm-sale');
+    const film = document.getElementById('somm-film');
+    sale.replaceChildren();
+    film.replaceChildren();
+    for (const room of ROOMS) {
+      const btn = el_somm(`Sala ${room.number}`, room.title, () => {
+        this.closeSommario();
+        if (this.roomId !== room.number) this.switchRoom(room.number, { silent: true });
+        this.setState('play');
+      });
+      sale.append(btn);
+    }
+    const prove = [
+      [0, 19, 'Filmato completo (≈ 47 s)'],
+      [0, 3, 'Prova 1 · solo top-8'],
+      [4, 12, 'Prova 2 · espansione 8 → 16'],
+      [13, 18, 'Prova 3 · loop degli 8'],
+    ];
+    for (const [from, until, label] of prove) {
+      const btn = el_somm('🎬', label, () => {
+        this.closeSommario();
+        if (this.roomId !== 4) this.switchRoom(4, { silent: true });
+        this.setState('play');
+        this.room.startFilmato(from, until);
+      });
+      film.append(btn);
+    }
+    function el_somm(b, label, fn) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const bold = document.createElement('b');
+      bold.textContent = b;
+      btn.append(bold, document.createTextNode(label));
+      btn.addEventListener('click', fn);
+      return btn;
+    }
+    this.setState('sommario');
+    this.hud.setPrompt(null);
+    this.hud.hideTag();
+  }
+
+  closeSommario() {
+    document.getElementById('sommario').hidden = true;
+    this.setState('play');
   }
 
   /* ─────────────────── Scelta della frase (Sala 4) ─────────────────── */

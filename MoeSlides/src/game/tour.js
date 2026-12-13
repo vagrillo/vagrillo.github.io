@@ -10,7 +10,7 @@ import * as THREE from 'three';
  */
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
-const NOMINAL_DEMO = 39;
+const NOMINAL_DEMO = 47;
 
 /* ───────────────────────── Scaletta ───────────────────────── */
 
@@ -72,13 +72,23 @@ const SHOTS = [
   },
   {
     room: 4, demo: 0, dur: NOMINAL_DEMO, cinematic: true, title: 'La lezione',
-    caption: 'Il token attraversa le 40 aule, poi la decodifica scrive la parola finale.',
+    caption: 'Il professore chiama gli 8… e con l\u2019espansione valuta la perplessità e arriva a 16. Poi, 40 aule e la decodifica.',
     p0: V(-10, 13.5, 6), l0: V(0, 3.5, 15), p1: V(-10, 13.5, 6), l1: V(0, 3.5, 15),
   },
   {
     room: 4, dur: 5, title: 'Il risultato',
     caption: 'La parola più probabile completa la frase: il viaggio del token è fatto.',
     p0: V(1, 10.5, 14), l0: V(9.5, 5, 22), p1: V(3.5, 8.5, 17.5), l1: V(9.5, 5, 22),
+  },
+  {
+    room: 5, dur: 8, title: "L'espansione",
+    caption: 'Sala 5 · più esperti quando il router è indeciso: da 8 fino a 16, solo nelle 10 aule full attention.',
+    p0: V(-1, 15.5, -30), l0: V(4, 4, -16), p1: V(-1, 14, -8), l1: V(4, 4, 8),
+  },
+  {
+    room: 5, dur: 6, title: 'I risultati',
+    caption: 'Paper su Zenodo: accuratezza invariata (84,5% ≈ 84,0%), token di reasoning −8,5%, latenza −10,9%.',
+    p0: V(3, 9, 12), l0: V(0, 8, 22), p1: V(5, 8, 14), l1: V(0, 7, 22),
   },
   {
     room: 1, dur: 8, title: 'Fine',

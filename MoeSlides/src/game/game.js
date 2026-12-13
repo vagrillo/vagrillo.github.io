@@ -23,14 +23,15 @@ const storeKey = (roomId) => `moeslides.room${roomId}.visited`;
  * Il passaggio scambia i gruppi radice e riposiziona personaggio e camera.
  */
 export class Game {
-  constructor({ engine, room1, sala1Root, room2, sala2Root, room3, sala3Root, room4, sala4Root }) {
+  constructor({ engine, room1, sala1Root, room2, sala2Root, room3, sala3Root, room4, sala4Root, room5, sala5Root }) {
     this.engine = engine;
     this.camera = engine.camera;
     this.sala1Root = sala1Root;
     this.sala2Root = sala2Root;
     this.sala3Root = sala3Root;
     this.sala4Root = sala4Root;
-    this.rooms = { 1: room1, 2: room2, 3: room3, 4: room4 };
+    this.sala5Root = sala5Root;
+    this.rooms = { 1: room1, 2: room2, 3: room3, 4: room4, 5: room5 };
     this.roomId = 1;
     this.room = room1;
     this.state = 'title';
@@ -39,6 +40,7 @@ export class Game {
     this.visitedByRoom = {
       1: new Set(load(storeKey(1), [])), 2: new Set(load(storeKey(2), [])),
       3: new Set(load(storeKey(3), [])), 4: new Set(load(storeKey(4), [])),
+      5: new Set(load(storeKey(5), [])),
     };
 
     this.player = new Player(room1.data.player, room1);
@@ -330,6 +332,7 @@ export class Game {
       if (this.roomId === 1) this.switchRoom(2);
       else if (this.roomId === 2) this.switchRoom(3);
       else if (this.roomId === 3) this.switchRoom(4);
+      else if (this.roomId === 4) this.switchRoom(5);
       else this.setState('exit');
     }
   }

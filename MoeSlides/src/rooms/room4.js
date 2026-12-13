@@ -160,11 +160,16 @@ function makeProfBoard() {
       ctx.fillStyle = T('--gold-100');
       ctx.font = `700 ${h * 0.13}px Poppins`;
       ctx.fillText('ALLA LAVAGNA OGGI', w * 0.05, h * 0.17);
-      const rows = [['Costante — static expert (sempre)', '#F1CB79'], ...called.map((c) => [`${c.name} — esperto ${String(c.rank).padStart(3, '0')}`, '#40DDFD'])];
+      const rows = [['Costante — static expert (sempre)', '#F1CB79'], ...called.map((c) => [`${c.name} — esperto ${String(c.rank).padStart(3, '0')}`, c.rank >= 100 ? '#BDEBC4' : '#40DDFD'])];
+      const twoCols = rows.length > 9;
+      const rowH = h * (twoCols ? 0.075 : 0.115);
+      const fs = h * (twoCols ? 0.055 : 0.1);
       rows.forEach(([text, color], i) => {
+        const col = twoCols ? Math.floor(i / 8) : 0;
+        const r = twoCols ? i % 8 : i;
         ctx.fillStyle = color;
-        ctx.font = `700 ${h * 0.1}px "Open Sans"`;
-        ctx.fillText(text, w * 0.07, h * 0.33 + i * h * 0.115);
+        ctx.font = `700 ${fs}px "Open Sans"`;
+        ctx.fillText(text, w * (0.07 + col * 0.46), h * 0.33 + r * rowH);
       });
       if (!called.length) {
         ctx.fillStyle = T('--on-navy-3');
@@ -379,6 +384,12 @@ export function buildRoom4(kit, flat, group, data = ROOMS[3]) {
   // ── pubblico: studenti seduti fusi in una mesh (tranne i convocati) ──
   const crowd = new PartBag();
   const calledSet = new Set(CALLED_SEATS.map((s) => `${s.x},${s.z}`));
+  // le sedie dell'espansione sono sulle file 3 e 4: il pubblico non le occupa
+  const EXP_SEATS = [
+    { x: -5.8, z: 9.8 }, { x: -2.9, z: 9.8 }, { x: 2.9, z: 9.8 }, { x: 5.8, z: 9.8 },
+    { x: -5.4, z: 13 }, { x: -3.9, z: 13 }, { x: 3.3, z: 13 }, { x: 4.7, z: 13 },
+  ];
+  const expSet = new Set(EXP_SEATS.map((st) => `${st.x},${st.z}`));
   const frontRow = ROWS[0];
   for (let r = 0; r < ROWS.length; r++) {
     const row = ROWS[r];
@@ -387,7 +398,7 @@ export function buildRoom4(kit, flat, group, data = ROOMS[3]) {
       const x = -7.2 + c * 1.44 + (r % 2) * 0.4;
       if (Math.abs(x) < 1.6) continue;                       // corridoio centrale
       const z = row.z;
-      if (r < 2 && calledSet.has(`${Math.round(x * 10) / 10},${z}`)) continue;
+      if (calledSet.has(`${Math.round(x * 10) / 10},${z}`) || expSet.has(`${Math.round(x * 10) / 10},${z}`)) continue;
       const palette = PALETTES[(r * 7 + c * 3) % PALETTES.length];
       seatedStudent(crowd, x, y, z, palette);
     }
@@ -414,6 +425,69 @@ export function buildRoom4(kit, flat, group, data = ROOMS[3]) {
     fig.group.add(tag);
     return { spec, fig, seatPos, spotPos, tag };
   });
+
+  // ── gli 8 esperti dell'espansione: entrano solo quando il router è indeciso ──
+  const EXPANSION = [
+    { name: 'Radia', rank: 23, torso: '--teal-700', hair: 'short', hairColor: '--c3d-hair-grey' },
+    { name: 'Tim', rank: 31, torso: '--blue-500', hair: 'cap', hairColor: '--navy-900' },
+    { name: 'Anita', rank: 54, torso: '--pink-200', hair: 'long', hairColor: '--c3d-hair-brown' },
+    { name: 'Katherine', rank: 97, torso: '--green-500', hair: 'bun', hairColor: '--c3d-hair-black' },
+    { name: 'Adele', rank: 122, torso: '--orange-500', hair: 'short', hairColor: '--c3d-hair-black' },
+    { name: 'Frances', rank: 168, torso: '--lime-200', hair: 'long', hairColor: '--c3d-hair-blond' },
+    { name: 'Lynn', rank: 210, torso: '--sky-200', hair: 'short', hairColor: '--c3d-hair-grey' },
+    { name: 'Mary', rank: 244, torso: '--gold-300', hair: 'bun', hairColor: '--c3d-hair-brown' },
+  ];
+  const expansion = EXPANSION.map((spec, i) => {
+    const seat = EXP_SEATS[i];
+    const row = ROWS.find((r) => Math.abs(r.z - seat.z) < 2) || ROWS[2];
+    const fig = createMinifig({
+      torso: spec.torso, legs: '--navy-800', print: 'tee', extras: { emblem: 'brace' },
+      face: 'happy', hair: spec.hair, hairColor: spec.hairColor, scale: 0.9,
+    });
+    const seatPos = new THREE.Vector3(seat.x, row.y + 0.35, seat.z);
+    const spotPos = new THREE.Vector3((i - 3.5) * 1.4, 0, 15.2);
+    fig.group.position.copy(seatPos);
+    fig.group.rotation.y = PI;
+    group.add(fig.group);
+    const tag = makeLabel(`${spec.name} · esp ${spec.rank}`, '--mint-200', 2.1);
+    tag.position.set(0, 6.4, 0);
+    tag.visible = false;
+    fig.group.add(tag);
+    return { spec, fig, seatPos, spotPos, tag };
+  });
+
+  // ── pannello della perplessità del router ──
+  let gaugeValue = 0.92;
+  let gaugeLabel = 'indeciso';
+  const gaugePanel = panel({
+    w: 3.4, h: 1.7, radius: 0.22, depth: 0.12, px: 112, outline: 0, frame: '--navy-900',
+    draw: (ctx, w, h) => {
+      ctx.fillStyle = T('--navy-900'); ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = T('--mint-200'); ctx.lineWidth = w * 0.018;
+      ctx.strokeRect(ctx.lineWidth, ctx.lineWidth, w - ctx.lineWidth * 2, h - ctx.lineWidth * 2);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = T('--mint-200');
+      ctx.font = `700 ${h * 0.12}px "Open Sans"`;
+      ctx.fillText('perplessità del router', w / 2, h * 0.16);
+      const bw = w * 0.78, bx = w * 0.11, by = h * 0.34;
+      ctx.fillStyle = T('--navy-600');
+      ctx.fillRect(bx, by, bw, h * 0.13);
+      ctx.fillStyle = gaugeValue > 0.7 ? T('--red-500') : gaugeValue > 0.4 ? T('--gold-400') : T('--cyan-400');
+      ctx.fillRect(bx, by, bw * gaugeValue, h * 0.13);
+      ctx.fillStyle = T('--on-navy');
+      ctx.font = `800 ${h * 0.15}px Poppins`;
+      ctx.fillText(`${Math.round(gaugeValue * 100)}% · ${gaugeLabel}`, w / 2, h * 0.66);
+      ctx.fillStyle = T('--on-navy-3');
+      ctx.font = `400 ${h * 0.085}px "Open Sans"`;
+      ctx.fillText('esempio didattico', w / 2, h * 0.9);
+      ctx.textAlign = 'left';
+    },
+  });
+  gaugePanel.userData.setGauge = (v, label) => { gaugeValue = v; gaugeLabel = label; gaugePanel.userData.redraw(); };
+  gaugePanel.position.set(-5.2, 9.2, 18.2);
+  gaugePanel.rotation.y = PI;
+  gaugePanel.visible = false;
+  group.add(gaugePanel);
 
   // ── lo static expert: tondo, in prima fila, sempre convocato ──
   const staticExpert = createMinifig({
@@ -465,6 +539,7 @@ export function buildRoom4(kit, flat, group, data = ROOMS[3]) {
     { id: 'USCIERE', pos: new THREE.Vector3(2.2, 0, -19.4), yaw: HALF_PI + 0.4 },
     { id: 'ATTENTION', pos: new THREE.Vector3(-12.2, 0, -3), yaw: HALF_PI - 0.2 },
     { id: 'PROFESSIONE', pos: new THREE.Vector3(3.6, 0, 15), yaw: PI + 0.2 },
+    { id: 'ESPANSIONE', pos: new THREE.Vector3(-6.9, 0, 17.2), yaw: HALF_PI - 0.3 },
     { id: 'RISULTATO', pos: new THREE.Vector3(7.6, 0, 20.4), yaw: -HALF_PI + 0.3 },
   ];
   const stations = data.stations.map((st, i) => {
@@ -509,12 +584,16 @@ export function buildRoom4(kit, flat, group, data = ROOMS[3]) {
     prof: note('Costante ci sei sempre. E i primi 8 della lista… avanti!', '--gold-100', 3.8),
     done: note('Frase completata!', '--mint-200', 2.2),
     stesso: note('Lo zaino arricchito passa alla prossima aula!', '--gold-100', 3.6),
+    exp: note("Il router è indeciso: attivo l'espansione!", '--mint-200', 3.2),
+    cap: note('16 esperti: il tetto dell\'espansione', '--mint-200', 2.8),
   };
   notes.usciere.position.set(2.4, 8.4, -19.4);
   notes.attention.position.set(-11, 8.6, -3);
   notes.prof.position.set(3.8, 8.6, 15);
   notes.done.position.set(9.5, 8.6, 22);
   notes.stesso.position.set(0, 8.8, 8);
+  notes.exp.position.set(0, 10.4, 17);
+  notes.cap.position.set(0, 10.4, 16.2);
 
   // ── token viaggiatore ──
   const tokenMesh = new THREE.Mesh(
@@ -548,6 +627,11 @@ export function buildRoom4(kit, flat, group, data = ROOMS[3]) {
       c.fig.group.rotation.y = PI;
       c.tag.visible = false;
     }
+    for (const e of expansion) {
+      e.fig.group.position.copy(e.seatPos);
+      e.fig.group.rotation.y = PI;
+      e.tag.visible = false;
+    }
     staticExpert.group.position.copy(seSeat);
     staticExpert.group.rotation.y = PI;
     seTag.visible = false;
@@ -556,6 +640,15 @@ export function buildRoom4(kit, flat, group, data = ROOMS[3]) {
   const setAula = (n) => { demo.aula = n; aulaSign.userData.setAula(n); };
 
   /** avanza gli studenti convocati verso la lavagna (scaglionati) */
+  /** avanza gli studenti dell'espansione [from, to) con partenza scaglionata */
+  const expansionWalk = (local, from, to) => {
+    for (let i = from; i < to; i++) {
+      const c = expansion[i];
+      const k = Math.max(0, Math.min(1, (local - (i - from) * 0.5) / 1.5));
+      if (k > 0) walk(c.fig, c.seatPos, c.spotPos, k);
+    }
+  };
+
   const studentsWalk = (local) => {
     called.forEach((c, i) => {
       const k = Math.max(0, Math.min(1, (local - i * 0.4) / 1.5));
@@ -609,6 +702,38 @@ export function buildRoom4(kit, flat, group, data = ROOMS[3]) {
       dur: 4.6,
       enter: () => { seTag.visible = true; profBoard.userData.setCalled(CALLED); },
       tick: (local) => studentsWalk(local),
+    });
+
+    /* ── espansione: il router è indeciso, la squadra si allarga fino a 16 ── */
+    S.push({
+      dur: 1.4,
+      enter: () => {
+        gaugePanel.visible = true;
+        gaugePanel.userData.setGauge(0.92, 'indecisa');
+        notes.exp.visible = true;
+      },
+      exit: () => { notes.exp.visible = false; },
+    });
+    S.push({
+      dur: 2.6,
+      tick: (local) => expansionWalk(local, 0, 4),
+      exit: () => {
+        gaugePanel.userData.setGauge(0.55, 'ancora indecisa');
+        profBoard.userData.setCalled(CALLED.concat(EXPANSION.slice(0, 4)));
+      },
+    });
+    S.push({
+      dur: 2.6,
+      tick: (local) => expansionWalk(local, 4, 8),
+      exit: () => {
+        gaugePanel.userData.setGauge(0.28, 'decisa — mi fermo');
+        profBoard.userData.setCalled(CALLED.concat(EXPANSION));
+      },
+    });
+    S.push({
+      dur: 1.8,
+      enter: () => { notes.cap.visible = true; },
+      exit: () => { notes.cap.visible = false; gaugePanel.visible = false; },
     });
 
     /* ── Aula 2, 3, 4: rientro e giro veloce ── */
@@ -696,7 +821,7 @@ export function buildRoom4(kit, flat, group, data = ROOMS[3]) {
     }
     steps[demo.step].tick?.(demo.t);
     // gli studenti convocati "parlano" durante tutta la parte di aula
-    const talking = demo.active && demo.step <= 11;
+    const talking = demo.active && demo.step <= 15;
     staticExpert.animate(dt, t, { move: 0, talking: talking && demo.step >= 6 });
     for (const c of called) c.fig.animate(dt, t, { move: 0, talking: talking && demo.step >= 6 });
   }

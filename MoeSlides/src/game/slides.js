@@ -122,6 +122,29 @@ function moeDiagram({ count, lit, shared = false, gate = ['router'], experts, no
   return `<svg class="s-diagram" viewBox="0 0 ${W} ${H}" role="img" aria-label="Schema del blocco Mixture of Experts">${out.join('')}</svg>`;
 }
 
+/** Il ritmo di Qwen4: 10 gruppi di 4 strati — 3 lineari (navy) + 1 full attention (cyan). */
+function pattern31Diagram() {
+  const out = [];
+  const gw = 42, x0 = 14, y0 = 40;
+  for (let g = 0; g < 10; g++) {
+    for (let k = 0; k < 4; k++) {
+      const x = x0 + g * (gw + 6);
+      const y = y0 + k * 24;
+      const full = k === 3;
+      out.push(`<rect x="${x}" y="${y}" width="36" height="20" rx="5" fill="${full ? '#40DDFD' : '#1C3450'}" stroke="${full ? '#FFFFFF' : '#3A5470'}" stroke-width="1.5"/>`);
+    }
+    if (g === 0) {
+      out.push(`<text x="${x0 + 18}" y="${y0 + 4 * 24 + 26}" text-anchor="middle" font-family="'Open Sans', sans-serif" font-weight="700" font-size="12" fill="#F1CB79">gruppo 1</text>`);
+    }
+  }
+  out.push(`<text x="${x0 + 18 + 10 * (gw + 6) - 6}" y="${y0 - 12}" text-anchor="middle" font-family="'Open Sans', sans-serif" font-weight="700" font-size="13" fill="#7F96AA">…10 volte</text>`);
+  const lx = x0 + 18;
+  out.push(`<text x="${lx}" y="${y0 + 150}" text-anchor="middle" font-family="'Open Sans', sans-serif" font-weight="700" font-size="13" fill="#40DDFD">■ full attention (10 su 40)</text>`);
+  out.push(`<text x="${lx}" y="${y0 + 172}" text-anchor="middle" font-family="'Open Sans', sans-serif" font-size="13" fill="#7F96AA">■ attenzione lineare veloce (30 su 40)</text>`);
+  out.push(`<text x="14" y="${y0 + 212}" font-family="'Open Sans', sans-serif" font-size="13" fill="#7F96AA">in ogni gruppo: 3 aule veloci → 1 aula completa → e il giro riparte</text>`);
+  return `<svg class="s-diagram" viewBox="0 0 600 300" role="img" aria-label="Ritmo 3:1 degli strati di Qwen4">${out.join('')}</svg>`;
+}
+
 /** Griglia 16×16 = 256 esperti: 8 convocati (ciano) + 1 condiviso (oro). */
 function grid256Diagram() {
   const out = [];
@@ -216,6 +239,7 @@ function diagram(name) {
     case 'shared': wrap.innerHTML = moeDiagram({ count: 6, lit: [0, 3, 4], shared: true, gate: ['router', 'top-k'], experts: 'plain', note: 'L\'esperto condiviso è sempre acceso; il router sceglie gli altri.' }); break;
     case 'attention': wrap.innerHTML = attentionDiagram(); break;
     case 'grid256': wrap.innerHTML = grid256Diagram(); break;
+    case 'pattern31': wrap.innerHTML = pattern31Diagram(); break;
     default: return null;
   }
   return wrap.firstElementChild;

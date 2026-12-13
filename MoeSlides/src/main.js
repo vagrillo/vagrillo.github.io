@@ -7,6 +7,7 @@ import { buildRoom1 } from './rooms/room1.js';
 import { buildRoom2 } from './rooms/room2.js';
 import { buildRoom3 } from './rooms/room3.js';
 import { buildRoom4 } from './rooms/room4.js';
+import { buildRoom5 } from './rooms/room5.js';
 import { Game } from './game/game.js';
 import { ROOMS } from './content/chapters.js';
 
@@ -60,7 +61,15 @@ async function boot() {
     sala4Root.add(kit4.build(), kitFlat4.build());
     engine.scene.add(sala4Root);
 
-    const game = new Game({ engine, room1, sala1Root, room2, sala2Root, room3, sala3Root, room4, sala4Root });
+    const kit5 = new BrickKit();
+    const kitFlat5 = new BrickKit({ castShadow: false });
+    const sala5Root = new THREE.Group();
+    sala5Root.visible = false;
+    const room5 = buildRoom5(kit5, kitFlat5, sala5Root);
+    sala5Root.add(kit5.build(), kitFlat5.build());
+    engine.scene.add(sala5Root);
+
+    const game = new Game({ engine, room1, sala1Root, room2, sala2Root, room3, sala3Root, room4, sala4Root, room5, sala5Root });
     buildExitCard(1);
     engine.onTick((dt, t) => env.update(dt, t, engine.camera, game.player.position));
     loading.hidden = true;

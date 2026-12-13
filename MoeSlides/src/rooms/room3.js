@@ -170,10 +170,42 @@ function moduleA3B(bag, extras) {
   extras.push(l1, l2);
 }
 
+/** Il ritmo 3:1: 10 gruppi da 4 lastre (3 navy + 1 ciano più alta) */
+function moduleStrati(bag, extras) {
+  for (let g = 0; g < 10; g++) {
+    const gx = -2.2 + (g % 5) * 1.1;
+    const gz = Math.floor(g / 5) * 1.3 - 0.6;
+    for (let k = 0; k < 4; k++) {
+      const full = k === 3;
+      bag.add(new THREE.BoxGeometry(0.34, full ? 1.5 : 1.0, 0.34),
+        full ? '--cyan-400' : '--navy-600', gx, 3.6 + k * 0.36, gz);
+    }
+  }
+  const label = makeLabel('3 veloci + 1 completa', '--cyan-400', 2.4);
+  label.position.set(0, 7.6, -0.6);
+  extras.push(label);
+}
+
+/** Il layer n-gram: un dizionario spesso con le righe consultate accese */
+function moduleNgram(bag, extras) {
+  for (let r = 0; r < 8; r++) {
+    bag.add(new THREE.BoxGeometry(2.4, 0.3, 1.1), r % 2 ? '--navy-600' : '--navy-700', 0, 3.4 + r * 0.42, 0);
+    if (r === 2 || r === 5) {
+      bag.add(new THREE.BoxGeometry(0.8, 0.36, 1.2), '--gold-500', -0.7, 3.4 + r * 0.42, 0);
+      bag.add(new THREE.BoxGeometry(0.8, 0.36, 1.2), '--cyan-400', 0.7, 3.4 + r * 0.42, 0);
+    }
+  }
+  const label = makeLabel('20,5B · 16 righe', '--gold-300', 2.2);
+  label.position.set(0, 7.3, 0);
+  extras.push(label);
+}
+
 const MODULES = {
   TOKEN: moduleToken,
   ATTENTION: moduleAttention,
   ROUTER: moduleRouter,
+  STRATI: moduleStrati,
+  NGRAM: moduleNgram,
   ESPERTI: moduleEsperti,
   A3B: moduleA3B,
 };

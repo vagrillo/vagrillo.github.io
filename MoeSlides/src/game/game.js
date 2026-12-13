@@ -131,6 +131,7 @@ export class Game {
     this.show('#exit', next === 'exit');
     this.show('#dialogue', next === 'dialogue');
     this.show('#phrase', next === 'phrase');
+    this.show('#sommario', next === 'sommario');
     if (next !== 'phrase') this.engine.hold = 0;
     if (next !== 'slide') this.deck.layer.hidden = true;
     const exploring = next === 'play' || next === 'dialogue';
